@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eärendil-1 · A Rapid Inventive Assessment</title>
+<meta name="description" content="Eärendil-1 / Reflect Orbital: an engineering read and a plain-language walkthrough. The physics of the mirror, the economics of a pass, the regulatory aggregation gap. lab.xtriz.tech">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-H4clBXOCl9bbnla_nHIa7ZG6iqY.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/spectral-rnCs-xNNww_2s0amA9uSsF3DY_GtWA.woff2">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/katex/katex.min.css">
+<script defer src="/katex/katex.min.js"></script>
+<script defer src="/katex/auto-render.min.js"></script>
+<style>
+  :root, html[data-theme="dark"]{
+    --bg:#15171a; --panel:#1b1e22; --panel-2:#191c20;
+    --line:#2b2f33; --line-deep:#23272b; --slate:#3a4a4d;
+    --ink:#e7e1d4; --bright:#f1ebde; --dim:#cdc7b9; --dim-2:#c8c2b4;
+    --mute:#9b9486; --faint:#7d776b;
+    --accent:#c9a24b; --accent-soft:#8c8678;
+    --terminal-bg:#101214; --code-bg:rgba(201,162,75,.10);
+    --plain-bg:#191c20; --sel:#15171a;
+  }
+  html[data-theme="light"]{
+    --bg:#faf8f3; --panel:#f4f0e7; --panel-2:#f7f3ea;
+    --line:#e4ddcd; --line-deep:#ece6d8; --slate:#c1a58f;
+    --ink:#2c2820; --bright:#1a1610; --dim:#3d3830; --dim-2:#4a453b;
+    --mute:#726852; --faint:#9a8f76;
+    --accent:#8f3221; --accent-soft:#b06a4a;
+    --terminal-bg:#f0ebe0; --code-bg:rgba(143,50,33,.07);
+    --plain-bg:#f6f2e9; --sel:#faf8f3;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink);
+    font-family:'Spectral',Georgia,serif; font-weight:300; font-size:18px; line-height:1.7;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    transition:background .35s ease, color .35s ease; }
+  ::selection{ background:var(--accent); color:var(--sel); }
+  a{ color:var(--accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+  a:hover{ border-bottom-color:var(--accent); }
+
+  .doc{ max-width:820px; margin:0 auto; }
+  .content{ padding:64px 56px 72px; }
+  @media(max-width:780px){ .content{ padding:44px 22px 60px; } }
+  @media(max-width:520px){ .src{ font-size:11.5px; line-height:1.6; letter-spacing:.01em; } }
+
+
+  /* language visibility */
+  html[data-lang="en"] .lang[data-lang="ru"]{ display:none; }
+  html[data-lang="ru"] .lang[data-lang="en"]{ display:none; }
+
+  /* toggles */
+  .toggles{ position:fixed; top:20px; right:20px; z-index:50; display:flex; gap:8px; }
+  .tg{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); background:var(--panel); border:1px solid var(--line); border-radius:2px;
+    padding:8px 12px; cursor:pointer; display:flex; align-items:center; gap:8px;
+    transition:border-color .2s, background .35s; }
+  .tg:hover{ border-color:var(--accent); }
+  .tg .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); flex:none; }
+  @media(max-width:780px){ .toggles{ top:12px; right:12px; } .tg{ padding:7px 9px; } }
+
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 18px; font-weight:500; }
+  h1.title{ font-family:'Cormorant',Georgia,serif; font-weight:600; font-size:56px; line-height:1.0;
+    letter-spacing:-.01em; margin:0 0 14px; color:var(--bright); }
+  .sub{ font-family:'Spectral',serif; font-style:italic; font-weight:400; font-size:21px; line-height:1.4;
+    color:var(--mute); margin:0 0 30px; }
+  .tags{ display:flex; gap:22px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em;
+    color:var(--faint); text-transform:uppercase; flex-wrap:wrap; }
+  .tags b{ color:var(--accent); font-weight:500; }
+
+  .strata-rule{ height:0; border-top:1px solid var(--slate); border-bottom:1px solid var(--line-deep); margin:42px 0; }
+
+  .keycard{ background:var(--panel-2); border:1px solid var(--line); border-left:2px solid var(--accent);
+    border-radius:0 2px 2px 0; padding:20px 24px; margin:26px 0; }
+  .kc-lab{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--accent-soft); margin:0 0 10px; }
+  .keycard p{ margin:0 0 .7em; font-size:16.5px; color:var(--dim-2); }
+  .keycard p:last-child{ margin-bottom:0; }
+  .src{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.02em; line-height:1.9; color:var(--mute); }
+  .src a{ border-bottom-style:dotted; }
+
+  h2{ font-family:'Cormorant',serif; font-weight:600; font-size:33px; line-height:1.1; margin:1.7em 0 .1em;
+    color:var(--bright); scroll-margin-top:20px; }
+  h2 .n{ color:var(--accent); font-weight:500; }
+  h3{ font-family:'Cormorant',serif; font-weight:600; font-size:23px; line-height:1.18; margin:1.5em 0 .4em; color:var(--bright); }
+
+  p{ font-family:'Spectral',serif; font-weight:300; font-size:18px; line-height:1.72; color:var(--dim-2); margin:0 0 1.05em; }
+  strong{ color:var(--bright); font-weight:600; }
+  em.accent{ color:var(--accent); font-weight:500; font-style:normal; }
+
+  .layer{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 .2em; font-weight:500; }
+  .cut-lab{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-soft); margin:1.3em 0 .5em; }
+
+  .plain{ background:var(--plain-bg); border:1px solid var(--line); border-left:2px solid var(--accent-soft);
+    border-radius:0 2px 2px 0; padding:18px 24px 20px; margin:1.4em 0 .4em; }
+  .plain .pl-lab{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 9px; }
+  .plain p{ font-size:17.5px; line-height:1.74; color:var(--dim); margin:0 0 .7em; }
+  .plain p:last-child{ margin-bottom:0; }
+
+  .sample{ background:var(--panel); border:1px solid var(--line); border-top:2px solid var(--accent);
+    border-radius:2px; margin:26px 0; }
+  .sample .cap{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--accent-soft); padding:11px 18px; border-bottom:1px solid var(--line); }
+  .sample .core{ text-align:center; padding:22px 18px; line-height:1.7; font-size:18px; color:var(--ink); }
+
+  .mm-frame{ display:table; margin:20px auto; border:1px solid var(--accent); border-radius:2px; padding:12px 22px;
+    text-align:center; line-height:1.5; font-family:'Spectral',serif; font-weight:500; font-size:17px;
+    color:var(--bright); background:var(--panel); }
+  .pullquote{ text-align:center; font-family:'Cormorant',serif; font-weight:600; font-size:30px; line-height:1.2;
+    margin:1.1em 0 1.2em; color:var(--accent); }
+
+  .twocol{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line);
+    border-radius:2px; overflow:hidden; margin:1.3em 0; }
+  .twocol > div{ background:var(--panel); padding:18px 20px; }
+  .twocol h4{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    margin:0 0 12px; color:var(--accent); font-weight:600; }
+  .twocol ul{ margin:0; padding-left:1.1em; }
+  .twocol li{ font-family:'Spectral',serif; font-weight:300; font-size:15.5px; line-height:1.5; color:var(--dim-2); margin:0 0 .55em; }
+  .twocol li::marker{ color:var(--accent); }
+  @media(max-width:640px){ .twocol{ grid-template-columns:1fr; } }
+
+  .legend{ display:flex; gap:8px; flex-wrap:wrap; margin:.6em 0 1.4em; }
+  .chip{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    padding:4px 9px; border:1px solid var(--line); border-radius:2px; color:var(--mute); }
+  .chip b{ color:var(--accent); font-weight:600; }
+  .tag-src{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.06em; color:var(--accent-soft); text-transform:uppercase; }
+
+  ul.list{ margin:0 0 1.2em; padding-left:1.3em; }
+  ul.list li{ font-family:'Spectral',serif; font-weight:300; font-size:17px; line-height:1.62; color:var(--dim-2); margin:0 0 .5em; }
+  ul.list li::marker{ color:var(--accent); }
+
+  .disclaimer{ font-family:'Spectral',serif; font-size:14px; line-height:1.65; color:var(--faint);
+    border:1px solid var(--line); border-radius:2px; padding:16px 20px; margin:34px 0 22px; font-style:italic; }
+  .disclaimer strong{ color:var(--mute); font-style:normal; }
+  .coda{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.06em; color:var(--faint); margin-top:22px; }
+  .coda .note{ color:var(--accent-soft); }
+
+  sup.fn{ font-size:.62em; line-height:0; margin-left:1px; }
+  sup.fn a{ font-family:'IBM Plex Mono',monospace; letter-spacing:.02em; color:var(--accent-soft);
+    border-bottom:1px dotted color-mix(in srgb, var(--accent) 40%, transparent); padding:0 1px; }
+  sup.fn a:hover{ color:var(--accent); }
+
+  @media print{
+    :root, html[data-theme="dark"], html[data-theme="light"]{
+      --bg:#fff; --panel:#fff; --panel-2:#fff; --plain-bg:#fff;
+      --line:#bbb; --line-deep:#ddd; --slate:#999;
+      --ink:#111; --bright:#111; --dim:#222; --dim-2:#222; --mute:#555; --faint:#666;
+      --accent:#8f3221; --accent-soft:#a2543f; --sel:#fff; --code-bg:rgba(143,50,33,.07);
+    }
+    .toggles{ display:none; }
+    body{ background:#fff; color:#111; }
+    .content{ padding:0; }
+    a{ color:#8f3221; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toggles">
+  <button class="tg" id="lang-btn" aria-label="Switch language"><span id="lang-label">RU</span></button>
+  <button class="tg" id="theme-btn" aria-label="Switch theme"><span class="dot"></span><span id="theme-label">light</span></button>
+</div>
+
+<div class="doc">
+  <div class="content">
+
+  <!-- ============================= ENGLISH ============================= -->
+  <div class="lang" data-lang="en">
+
+    <p class="eyebrow">lab.xtriz.tech · rapid TRIZ assessment</p>
+    <h1 class="title">Eärendil-1:<br>A Mirror Over Night</h1>
+    <p class="sub">A rapid inventive assessment — the physics, economics, and suprasystem of a single reflector satellite</p>
+    <div class="tags"><span><b>TRIZ</b>&nbsp;express</span><span>math.model</span><span>v1.2</span><span>pub 2026-07-14 · upd 2026-07-17</span></div>
+
+    <div class="strata-rule"></div>
+
+    <div class="keycard">
+      <p class="kc-lab">the news · in brief</p>
+      <p>On 9 July 2026 the U.S. Federal Communications Commission (FCC) licensed the startup <strong>Reflect Orbital</strong> to fly <strong>Eärendil-1</strong> — a 142-kg satellite whose 18×18 m thin-film mirror unfolds at 600–650 km and reflects sunlight onto Earth's night side. The company targets its first craft for 2026; the FCC permit requires operations to begin no later than 9 July 2032. The company speaks of a network of up to 50,000 mirrors by 2035; the application drew roughly two thousand comments, mostly critical, from astronomers and environmentalists. The FCC licensed the craft as a radio station and accepted its orbital-debris plan, but explicitly placed the optical impact outside its remit.</p>
+      <p class="src">Sources:
+        <a href="https://spacenews.com/fcc-approves-first-reflect-orbital-satellite/">SpaceNews</a>&nbsp;·
+        <a href="https://www.satellitetoday.com/technology/2026/07/10/fcc-approves-reflect-orbital-demo-satellite-to-test-redirecting-sunlight/">Via&nbsp;Satellite</a>&nbsp;·
+        <a href="https://www.space.com/space-exploration/satellites/reflect-orbital-just-got-permission-to-launch-its-1st-space-mirror-to-orbit-tens-of-thousands-more-could-follow">Space.com</a>&nbsp;·
+        <a href="https://www.engadget.com/2212600/fcc-grants-approval-for-sun-reflecting-space-mirror/">Engadget</a>&nbsp;·
+        <a href="https://skyandtelescope.org/astronomy-news/observers-beware-reflect-orbitals-space-mirrors-approved-for-launch/">Sky&nbsp;&amp;&nbsp;Telescope</a>&nbsp;·
+        <a href="https://docs.fcc.gov/public/attachments/DA-26-706A1.pdf">FCC&nbsp;DA-26-706&nbsp;(primary)</a>
+      </p>
+    </div>
+
+    <div class="keycard">
+      <p class="kc-lab">how to read this</p>
+      <p>Each node is given in two registers: first an <em class="accent">engineering cut</em> — dense, with numbers and formulas; then <em class="accent">in plain terms</em> — the same thing in everyday language, no preparation required. The analysis passed an independent external review; contested and erroneous points from the first version have been corrected and flagged.</p>
+    </div>
+
+    <p class="layer">S·01 · optics</p>
+    <h2><span class="n">01.</span> Why the spot cannot be shrunk</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>The Sun is an extended source with angular diameter <span class="katex-inline">\(\theta_\odot \approx 9{.}3\ \text{mrad}\)</span> (0.53°). A flat reflector re-emits a beam with the same divergence, so from <span class="katex-inline">\(h=625\)</span> km the spot diameter is <span class="katex-inline">\(D \ge h\,\theta_\odot \approx 5{.}8\)</span> km. This is <strong>not a diffraction limit</strong> (diffraction from an 18-m aperture is orders of magnitude smaller) but a consequence of the source's angular size and the conservation of radiance (étendue): passive optics cannot raise a target's irradiance above the Sun's radiance times the solid angle subtended by the mirror.</p>
+    <div class="sample"><div class="cap">irradiance ceiling</div>
+      <div class="core">\(E \le \dfrac{\rho\,A\,S_\odot}{\pi D^2/4} \approx 0.015\ \text{W/m}^2 \;\sim\; 1.5\ \text{lx}\)</div></div>
+    <p>The limit can be beaten only by changing principle — absorbing the energy and re-emitting it coherently (a laser), i.e. no longer being a mirror. One important caveat: the law forbids <em class="accent">free concentration by a single mirror</em>, but not the summation of many independent apertures.<sup class="fn"><a href="https://earth.gsfc.nasa.gov/climate/projects/solar-irradiance/science">NASA</a></sup></p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>The Sun is not a point but a disc half a degree wide. A mirror does not "fire a beam" like a laser pointer — it shows the sky a reflection of that disc, and the reflection spreads just as a sunbeam does: hold a small mirror to a wall and the patch is sharp; step to the far end of the yard and it is window-sized and faint. Here the "yard" is 625 kilometres long.</p>
+      <p>So the spot cannot be smaller than ~6 km — not with a golden mirror, not with a perfectly curved one. That is a property of the Sun itself, not an engineering flaw. To squeeze the light tighter you would first have to "eat" it with a panel and fire a laser — a different and far costlier machine.</p></div>
+
+    <p class="layer">S·02 · energy</p>
+    <h2><span class="n">02.</span> The price of one pass</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>The 324 m² mirror intercepts <span class="katex-inline">\(324\cdot1361\cdot0{.}9 \approx 397\)</span> kW, spread over 26.5 km² → 0.015 W/m². Key correction (after review): this is <strong>optical</strong> power, not electrical. For a 1 km² farm over a 4-minute pass the ideal is ≈ 1 kWh of optical energy → about 0.22 kWh of electricity at 22% panel efficiency ≈ <strong>$0.011</strong>; and at the company's stated 0.1 lx, on the order of 0.015 kWh — <strong>less than a tenth of a cent</strong>.</p>
+    <div class="sample"><div class="cap">energy and revenue per pass over a 1 km² farm</div>
+      <div class="core">\(E_{\text{opt}} \approx 1\,\text{kWh} \;\Rightarrow\; E_{\text{el}} \approx 0.22\,\text{kWh} \;\Rightarrow\; \approx \$0.011\)</div></div>
+    <p>The conclusion that a single demonstrator has negligible energy value only strengthens with this correction. The competitor is the lithium battery: daytime sun delivered at night for $0.05–0.12/kWh, around the clock, in any weather, its price falling 10–15% a year.</p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>A satellite worth millions flies over a power plant, spends four minutes diligently shining its "moonlight" — and the plant earns a fraction of a cent from it. Why so little? All the captured energy (no small amount — like a couple of hundred kettles) is smeared over a spot the size of a city, and every square metre gets crumbs.</p>
+      <p>And the service has a lethal competitor already standing in every new solar park: an ordinary large battery. It stores real daytime sun and releases it at night — cheaply, in any weather, with no rockets. Selling farms light from orbit is like delivering water to Venice by helicopter.</p></div>
+
+    <p class="layer">S·03 · geometry</p>
+    <h2><span class="n">03.</span> Why "sun at midnight" cannot exist</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>Two conditions must hold at once: the satellite lit by the Sun <em class="accent">and</em> the surface beneath it in darkness. From 625 km the Sun's maximum depression below the horizon is <span class="katex-inline">\(\arccos\!\big(R_\oplus/(R_\oplus+h)\big) \approx 24{.}4^\circ\)</span> → about <strong>1.6 hours</strong> after sunset or before sunrise, matching the company's own public "up to two hours." Correction after review: the licensed orbit is <strong>88°±2° inclination — not a sun-synchronous orbit</strong> (an SSO at this altitude needs ≈ 97.9°). The 1.6 h holds near the equator and equinox; latitude, season and pass azimuth shift it. Near the horizon the window widens — but by range alone the beam cross-section grows ~21×, and oblique projection stretches the ground spot further still.<sup class="fn"><a href="https://docs.fcc.gov/public/attachments/DA-26-706A1.pdf">FCC</a></sup></p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>For a mirror to cast its patch, sunlight must fall on the mirror itself. At night the satellite hides in Earth's shadow — it is as much a "night dweller" as you are beneath it. The only strip where it is still sunlit while the ground has darkened runs along the sunset line.</p>
+      <p>So the service lives at the edges of night: just after sunset, just before dawn. Steady light over a chosen point deep in the night is off the table for a low-orbit mirror — the window is bolted to twilight. They sell "sun at midnight," but geometry offers only "a second moon at dusk." Raise the satellite higher to peek out of the shadow? Then it is farther away and the patch is even larger and fainter — the same loop as node 01.</p></div>
+
+    <p class="layer">S·04 · membrane</p>
+    <h2><span class="n">04.</span> What the demo actually measures</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>A local film tilt of angle <span class="katex-inline">\(\sigma\)</span> deflects the ray by <span class="katex-inline">\(2\sigma\)</span>: at 625 km that is <span class="katex-inline">\(\Delta x \approx 2\sigma h \approx 1{.}25\)</span> km per milliradian. The link "roughness → loss of brightness" is a crude heuristic; a rigorous treatment needs the point-spread function, the correlation length of wrinkles and a chosen diameter metric, and spreading the spot does not destroy energy but redistributes it. The correct framing: the demo is a <strong>systems experiment</strong> on a deployable, steerable optical surface (deployment, figure, dynamics, pointing, scatter, degradation, sail area). A numerical probability of success cannot be derived from open data; qualitatively it is well below assured. The precedent cuts both ways: Znamya-2 (1993) successfully unfurled a ~20-m sheet (~314 m², nearly today's 324) and cast a moving patch on Earth, while Znamya-2.5 (1999) died on deployment, snagged on the ship's antenna.<sup class="fn"><a href="https://www.esa.int/gsp/ACT/doc/POW/ACT-RPR-SPS-1010-Suaineadh-IAC-10.C3.4.4.pdf">ESA</a></sup> So the real question for Eärendil-1 is <em class="accent">not "will the sheet open"</em> — that was done thirty years ago — but "will it hold figure, scatter, dynamic stability and pointing accuracy well enough to deliver predictable light."</p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>The project's fate is compressed into one question: how flat the film turns out after deployment. Picture foil the size of a basketball court, weighing as much as a cat, that must be unrolled from a bundle in weightlessness and pulled perfectly smooth. Every wrinkle is a crooked little mirror throwing its patch off to the side; wrinkles add up, and instead of a bright spot you get a pale smear.</p>
+      <p>The Russians tried this in 1999 — the sheet snagged on an antenna and tore. So the thing to watch is not "did the show succeed" but "what flatness figure did they measure": it speaks to every future thin-film structure in space and stays valuable even if the company itself vanishes.</p></div>
+
+    <p class="layer">S·05 · commodity</p>
+    <h2><span class="n">05.</span> The commodity shift: kilowatts → lux</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>A watt measures energy; a lux measures how usable a scene is for vision and optics. 0.1 lx is full-moon level — the working range of night-vision devices. Once the value criterion shifts, the revenue of light becomes a function of <em class="accent">effect</em>, not of joules, and the étendue ceiling no longer binds it: a 6-km spot turns from a concentration failure into a ready specification for illuminating a designated area.</p>
+    <div class="sample"><div class="cap">the commodity-shift operator</div>
+      <div class="core">\(\Lambda:\ \text{kWh} \rightarrow \text{lx}\)<br>\(R_{\text{lighting}} \propto \text{value of effect}\)</div></div>
+    <p>Three lines converge — unit economics, the contradiction analysis, and the customer mix (a public AFWERX SBIR Phase II contract<sup class="fn"><a href="https://www.prnewswire.com/news-releases/reflect-orbital-selected-for-sbir-phase-ii-contract-by-afwerx-to-advance-satellite-based-sunlight-redirection-technology-302471870.html">PRN</a></sup>) — point toward illumination rather than energy. Caveat after review: the defense market is stated <strong>publicly</strong> by the company (website and contract), and its CEO speaks openly of selling farms light before dawn. So "a military moon as the hidden main business" is an <span class="tag-src">interpretation</span> — a hypothesis of dominance, not an established fact. The frame changes the question; it does not prove paying demand.</p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>The whole trick is a switch of question. "How much electricity does the mirror give?" — the answer is laughable. "What does it give?" — it switches on a full moon over a chosen patch of ground, on demand, on a moonless night. Useless to a farmer; not so to anyone who needs to see at night.</p>
+      <p>Such a thing is paid for not "by the kilowatt-meter" but as an effect — the way you pay for a painting, not for litres of paint. And then 50,000 satellites are not needed — far fewer over the right regions will do. Which of these markets turns out to be the main one will be shown not by the pitch but by the customers' money.</p></div>
+
+    <p class="layer">S·06 · regulation</p>
+    <h2><span class="n">06.</span> The salami license</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>The license is assembled from three limits: radio only (brightness outside the remit), one satellite only, objections to the constellation dismissed as premature. Each is correct on its own; together they open a procedural gap — <strong>there is no act in which the integral of harm</strong> <span class="katex-inline">\(X(\Sigma N)\)</span> <strong>is assessed</strong>. The harm is cumulative and crosses thresholds (one craft is an event for observers; 50,000, per a scenario model, a 3–4× sky background<sup class="fn"><a href="https://arxiv.org/html/2604.09427v1">Hainaut/ESO</a></sup> — a different sky), while approval is granted piece by piece.</p>
+    <div class="mm-frame">an individual permit &nbsp;≠&nbsp; an assessment of the system's aggregate effect</div>
+    <p>An important caveat after review: the FCC stated explicitly that a future constellation application is not prejudged and will be considered separately. So "salami" is a <span class="tag-src">hypothesis</span> about a possible institutional mechanism, not a proven company strategy. The transferable result — <span class="tag-src">a proposal</span>, not a finding (<em class="accent">SUM_REGULATION</em>): a per-satellite license should reference an approved budget for the whole constellation — total brightness, count, area, duty cycle, orbital risk — with each phase unlocked only after the previous one is independently measured.</p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>A building where noise is forbidden. One tenant: "may I hum quietly?" — "You may, one voice bothers no one." Then a second, a hundredth. There is no ground to refuse any single one — yet together they are a choir you cannot sleep through. But there was never a moment when the choir was approved: voices were approved, one at a time.</p>
+      <p>Exactly what happened with the mirror: the regulator honestly said "brightness is not our question, and we'll talk about 50,000 when someone files for 50,000." Formally impeccable — and no one answers for the choir as a whole. The cure is one thing: ask permission not for a satellite but for the whole enterprise at once — "here is the ceiling on sky brightness; fit inside it or don't fly."</p></div>
+
+    <p class="layer">S·07 · suprasystem</p>
+    <h2><span class="n">07.</span> Nobody's darkness</h2>
+    <p class="cut-lab">engineering cut</p>
+    <p>The unit economics are fictitiously positive because the main consumed resource — the darkness of the night sky — has neither owner nor price and enters no balance sheet: a classic tragedy of the commons. The externalities fall on astronomy (a scenario of 50,000 bright craft → +200–300% background, the Hainaut/ESO model<sup class="fn"><a href="https://arxiv.org/html/2604.09427v1">arXiv</a></sup> — a <span class="tag-src">scenario</span>, not a measurement), on chronobiology (the general harm of artificial light at night is established, but the dose from brief passes is not computed) and on people (glare, eye risk — a narrow scenario of direct viewing through large optics). The difference from Starlink: there brightness is parasitic and can be mitigated; here the <strong>main beam is identical to the product</strong> — though off-spot scatter, out-of-session attitude and scheduling are separable and regulable.</p>
+    <p>The link to the orbital cascade (Kessler) has been honestly reclassified after review: an <em class="accent">institutional analogy</em> of the approval mechanism is demonstrated; the physical isomorphism (mylar fragmentation, cascade) is <strong>not computed</strong> — for this craft the FCC accepted propulsion, disposal and passive re-entry in under a year.</p>
+    <div class="plain"><p class="pl-lab">in plain terms</p>
+      <p>Who owns the darkness of night? No one. You cannot bill it, it has no lawyer, it is on no balance sheet. That is why "selling light" looks profitable: the main raw material comes free — like a factory on a river that pays nothing for what it pours into the water.</p>
+      <p>And what is spent is no trifle: darkness is the working instrument of every telescope on Earth, the clock and calendar for birds and turtles, the sleep of billions. And a subtlety: on an ordinary satellite the glare is a side effect you can paint over; on a mirror the glare is the product itself. We have seen this plot before — the same way, piece by piece and without malice, we filled the orbits with hardware for decades, until the question arose whether one could fly there at all.</p></div>
+
+    <div class="strata-rule"></div>
+
+    <p class="layer">S·08 · the ingot</p>
+    <h2><span class="n">08.</span> What remains after review</h2>
+    <p>The material passed an independent external review. Its paradox: the most striking negative finding had to be softened, and the most practical one strengthened. Below is only the durable core, tagged by four layers:</p>
+    <div class="legend">
+      <span class="chip"><b>FACT</b> primary source</span>
+      <span class="chip"><b>CALCULATION</b> from first principles</span>
+      <span class="chip"><b>SCENARIO</b> conditional model</span>
+      <span class="chip"><b>INTERPRETATION</b> author's reading</span>
+      <span class="chip"><b>PROPOSAL</b> normative recommendation</span>
+    </div>
+    <div class="twocol">
+      <div><h4>Durably established</h4>
+        <ul>
+          <li>The demonstrator is physically sensible: 5–6 km and 0.1 lx from an 18-m mirror at 625 km do not contradict optics.</li>
+          <li>The energy value of a single craft is negligible — a fraction of a cent per pass.</li>
+          <li>The useful window is tied to twilight (~1.5–2 h near the terminator).</li>
+          <li>The regulatory aggregation gap is real: individual approval with no procedure to assess the sum.</li>
+        </ul></div>
+      <div><h4>Remains a hypothesis</h4>
+        <ul>
+          <li>Dominance of the defense market over energy and civil lighting.</li>
+          <li>"Salami" as a chosen strategy — the FCC declared it unprejudged.</li>
+          <li>A future constellation's physical contribution to cascade risk (not computed).</li>
+          <li>Numerical success probabilities and financial scenarios (no external basis).</li>
+        </ul></div>
+    </div>
+    <p>Mass energy generation is <strong>not forbidden</strong> by any law of nature, but it is extraordinarily material-intensive: useful irradiance requires square kilometres of reflecting area simultaneously converged on the target, and the economics of such a system have been shown by no one. The case's strongest public result is not the exposure of a "fictional business" but a <em class="accent">real gap between licensing one satellite and assessing the aggregate optical and orbital consequences</em>. That gap transfers to other projects and makes Eärendil-1 a strong illustration of a general mechanism.</p>
+        <h3>What to monitor</h3>
+    <ul class="list">
+      <li>the launch date: company target 2026, license deadline 9 July 2032;</li>
+      <li>the actual orbit after insertion (will confirm the 88° inclination);</li>
+      <li>the constellation application — the next regulatory battle;</li>
+      <li>the UN COPUOS / Dark &amp; Quiet Skies track — the internationalization of the question;</li>
+      <li>the defense line's development — a test of the main-market hypothesis.</li>
+    </ul>
+    <div class="disclaimer"><strong>Disclaimer.</strong> This is a rapid inventive assessment and a map of questions — not investment, legal, or technical advice, and not an offer. Key factual statements carry links to primary sources; calculations, scenarios, interpretations and proposals are tagged as such and require independent verification.</div>
+    <p class="coda">Dima Polet · CC BY-NC 4.0 · <a href="https://lab.xtriz.tech">lab.xtriz.tech</a></p>
+
+  </div><!-- /en -->
+
+  <!-- ============================= РУССКИЙ ============================= -->
+  <div class="lang" data-lang="ru">
+
+    <p class="eyebrow">lab.xtriz.tech · экспресс-КБ</p>
+    <h1 class="title">Eärendil-1:<br>зеркало над ночью</h1>
+    <p class="sub">Экспресс-изобретательская оценка: физика, экономика и надсистема одного спутника-зеркала</p>
+    <div class="tags"><span><b>TRIZ</b>&nbsp;express</span><span>math.model</span><span>v1.2</span><span>опубл. 14.07.2026 · обн. 17.07.2026</span></div>
+
+    <div class="strata-rule"></div>
+
+    <div class="keycard">
+      <p class="kc-lab">новость · суть</p>
+      <p>9 июля 2026 Федеральная комиссия по связи США (FCC) выдала стартапу <strong>Reflect Orbital</strong> лицензию на демонстрационный спутник <strong>Eärendil-1</strong> — 142-кг аппарат с тонкоплёночным зеркалом 18×18 м, которое разворачивается на орбите 600–650 км и отражает солнечный свет на ночную сторону Земли. Компания целит в 2026 год для первых аппаратов; лицензия FCC требует начать эксплуатацию не позднее 9 июля 2032. Компания говорит о сети до 50 000 зеркал к 2035; заявка собрала около двух тысяч комментариев, преимущественно критических от астрономов и экологов. FCC лицензировала аппарат как радиостанцию и приняла его план по орбитальному мусору, но оптическое воздействие прямо признала вне своей компетенции.</p>
+      <p class="src">Источники:
+        <a href="https://spacenews.com/fcc-approves-first-reflect-orbital-satellite/">SpaceNews</a>&nbsp;·
+        <a href="https://www.satellitetoday.com/technology/2026/07/10/fcc-approves-reflect-orbital-demo-satellite-to-test-redirecting-sunlight/">Via&nbsp;Satellite</a>&nbsp;·
+        <a href="https://www.space.com/space-exploration/satellites/reflect-orbital-just-got-permission-to-launch-its-1st-space-mirror-to-orbit-tens-of-thousands-more-could-follow">Space.com</a>&nbsp;·
+        <a href="https://www.engadget.com/2212600/fcc-grants-approval-for-sun-reflecting-space-mirror/">Engadget</a>&nbsp;·
+        <a href="https://skyandtelescope.org/astronomy-news/observers-beware-reflect-orbitals-space-mirrors-approved-for-launch/">Sky&nbsp;&amp;&nbsp;Telescope</a>&nbsp;·
+        <a href="https://docs.fcc.gov/public/attachments/DA-26-706A1.pdf">FCC&nbsp;DA-26-706&nbsp;(первоисточник)</a>
+      </p>
+    </div>
+
+    <div class="keycard">
+      <p class="kc-lab">как читать</p>
+      <p>Каждый узел даётся в двух регистрах: сначала <em class="accent">научно-инженерный срез</em> — плотно, с числами и формулами; затем <em class="accent">на общем наречии</em> — то же самое простыми словами, без подготовки. Разбор прошёл независимую внешнюю сверку; спорные и ошибочные места первой версии исправлены и помечены.</p>
+    </div>
+
+    <p class="layer">S·01 · оптика</p>
+    <h2><span class="n">01.</span> Почему пятно нельзя сжать</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Солнце — протяжённый источник с угловым диаметром <span class="katex-inline">\(\theta_\odot \approx 9{.}3\ \text{мрад}\)</span> (0.53°). Плоский отражатель переизлучает пучок с той же расходимостью, поэтому с высоты <span class="katex-inline">\(h=625\)</span> км диаметр пятна <span class="katex-inline">\(D \ge h\,\theta_\odot \approx 5{.}8\)</span> км. Это <strong>не дифракционный</strong> предел (дифракция 18-метровой апертуры на порядки меньше), а следствие углового размера источника и закона сохранения радианса (этендю): пассивная оптика не может поднять облучённость выше радианса Солнца, умноженного на телесный угол зеркала.</p>
+    <div class="sample"><div class="cap">потолок облучённости</div>
+      <div class="core">\(E \le \dfrac{\rho\,A\,S_\odot}{\pi D^2/4} \approx 0.015\ \text{Вт/м}^2 \;\sim\; 1.5\ \text{лк}\)</div></div>
+    <p>Обойти предел можно только сменой принципа — поглотить энергию и переизлучить когерентно (лазер), то есть перестав быть зеркалом. Важная оговорка: закон запрещает <em class="accent">бесплатную концентрацию одним зеркалом</em>, но не запрещает складывать потоки многих независимых апертур.<sup class="fn"><a href="https://earth.gsfc.nasa.gov/climate/projects/solar-irradiance/science">NASA</a></sup></p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Солнце — не точка, а блин размером в полградуса. Зеркало не «стреляет лучом», как лазерная указка, — оно показывает небу отражение этого блина, и отражение расплывается так же, как солнечный зайчик: поднеси зеркальце к стене — пятнышко чёткое, отойди на другой конец двора — уже с окно и тусклое. А тут «двор» длиной 625 километров.</p>
+      <p>Поэтому пятно не может быть меньше ~6 км — хоть золотое зеркало, хоть идеально гнутое. Это свойство самого Солнца, а не недоработка инженеров. Сжать свет сильнее можно, только сначала «съев» его панелью и выстрелив лазером, — но это уже совсем другой, куда более дорогой аппарат.</p></div>
+
+    <p class="layer">S·02 · энергетика</p>
+    <h2><span class="n">02.</span> Цена одного пролёта</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Зеркало 324 м² перехватывает <span class="katex-inline">\(324\cdot1361\cdot0{.}9 \approx 397\)</span> кВт, размазанных по 26.5 км² → 0.015 Вт/м². Ключевая поправка (после сверки): это <strong>оптическая</strong> мощность, а не электрическая. Для фермы 1 км² за 4-минутный пролёт идеал ≈ 1 кВт·ч оптической энергии → около 0.22 кВт·ч электричества при КПД панелей 22% ≈ <strong>$0.011</strong>; а при заявленных 0.1 лк — порядка 0.015 кВт·ч, то есть <strong>меньше десятой цента</strong>.</p>
+    <div class="sample"><div class="cap">энергия и выручка за пролёт над фермой 1 км²</div>
+      <div class="core">\(E_{\text{опт}} \approx 1\,\text{кВт}\cdot\text{ч} \;\Rightarrow\; E_{\text{эл}} \approx 0.22\,\text{кВт}\cdot\text{ч} \;\Rightarrow\; \approx \$0.011\)</div></div>
+    <p>Вывод о ничтожной энергетической ценности демонстратора от этой поправки только усиливается. Конкурент — литиевый аккумулятор: доставка дневного солнца ночью за $0.05–0.12/кВт·ч, круглосуточно, в любую погоду, с падением цены 10–15% в год.</p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Спутник за миллионы долларов пролетает над электростанцией, четыре минуты старательно светит своим «лунным светом» — и станция вырабатывает от этого на доли цента. Почему так мало? Вся пойманная энергия (немало — как у пары сотен чайников) размазана по пятну размером с город, и каждому метру достаются крохи.</p>
+      <p>А главное — у услуги есть убийственный конкурент, который уже стоит в каждом новом солнечном парке: обычная большая батарея. Она запасает настоящее дневное солнце и отдаёт ночью — дёшево, в любую погоду, без ракет. Продавать фермам свет с орбиты — как возить воду в Венецию вертолётом.</p></div>
+
+    <p class="layer">S·03 · геометрия</p>
+    <h2><span class="n">03.</span> Почему «солнце в полночь» не бывает</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Нужны два условия сразу: спутник освещён Солнцем <em class="accent">и</em> поверхность под ним в темноте. С 625 км предельное погружение Солнца под горизонт составляет <span class="katex-inline">\(\arccos\!\big(R_\oplus/(R_\oplus+h)\big) \approx 24{.}4^\circ\)</span> → около <strong>1.6 часа</strong> после заката или до рассвета, что совпадает с публичным «до двух часов» самой компании. Поправка после сверки: разрешённая орбита — наклонение <strong>88°±2°, это не солнечно-синхронная орбита</strong> (для ССО на этой высоте нужно ≈97.9°). Оценка 1.6 ч верна у экватора и равноденствия; широта, сезон и азимут пролёта её сдвигают. У горизонта окно шире — но только по дальности сечение пучка растёт ~21×, а косая проекция растягивает наземное пятно ещё сильнее.<sup class="fn"><a href="https://docs.fcc.gov/public/attachments/DA-26-706A1.pdf">FCC</a></sup></p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Чтобы зеркальце пускало зайчик, на него самого должно падать солнце. Ночью спутник прячется в тень Земли — он такой же «ночной житель», как и ты под ним. Единственная полоса, где он ещё на солнце, а земля уже потемнела, — вдоль линии заката.</p>
+      <p>Поэтому сервис живёт по краям ночи: сразу после заката, перед рассветом. Устойчивый свет над выбранной точкой глубокой ночью для низкоорбитального зеркала исключён — окно намертво привязано к сумеркам. Продают «солнце в полночь», а геометрия даёт лишь «вторую луну на закате». Поднять спутник выше, чтобы выглядывал из тени? Тогда он дальше, и зайчик ещё огромнее и бледнее — тот же круг, что в узле 01.</p></div>
+
+    <p class="layer">S·04 · мембрана</p>
+    <h2><span class="n">04.</span> Что на самом деле измеряет демо</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Локальный наклон плёнки на угол <span class="katex-inline">\(\sigma\)</span> отклоняет луч на <span class="katex-inline">\(2\sigma\)</span>: с 625 км это <span class="katex-inline">\(\Delta x \approx 2\sigma h \approx 1{.}25\)</span> км на каждый миллирадиан. Связь «неровность → потеря яркости» — грубая эвристика; строго нужны функция рассеяния точки, корреляционная длина морщин и метрика диаметра, а расширение пятна не уничтожает энергию, а перераспределяет её. Правильная рамка: демо — это <strong>системный эксперимент</strong> по развёртываемой управляемой оптической поверхности (раскрытие, форма, динамика, наведение, рассеяние, деградация, парусность). Численная вероятность успеха по открытым данным <em class="accent">не определяется</em>; качественно она заметно ниже гарантированной. Прецедент двоякий: «Знамя-2» (1993) успешно раскрыло ~20-метровое полотно (~314 м², почти нынешние 324) и дало движущееся пятно на Земле, а «Знамя-2.5» (1999) погибло на раскрытии, зацепившись за антенну корабля.<sup class="fn"><a href="https://www.esa.int/gsp/ACT/doc/POW/ACT-RPR-SPS-1010-Suaineadh-IAC-10.C3.4.4.pdf">ESA</a></sup> Поэтому настоящий вопрос Eärendil-1 — <em class="accent">не «раскроется ли полотно»</em> (это умели тридцать лет назад), а «удержит ли форму, рассеяние, динамическую устойчивость и точность наведения ради прогнозируемого света».</p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Судьба проекта сжата в один вопрос: насколько ровной окажется плёнка после раскрытия. Представь фольгу размером с баскетбольную площадку, весом с кошку, которую надо развернуть из свёртка в невесомости и натянуть идеально гладко. Каждая морщинка — кривое зеркальце, кидающее зайчик мимо; морщинки складываются — и вместо яркого пятна выходит бледная размазня.</p>
+      <p>Русские пробовали в 1999-м — полотно зацепилось за антенну и порвалось. Поэтому смотреть надо не «получилось шоу или нет», а «какую цифру ровности намерят»: она про все будущие плёночные конструкции в космосе и останется ценной, даже если сама компания исчезнет.</p></div>
+
+    <p class="layer">S·05 · товар</p>
+    <h2><span class="n">05.</span> Смена товара: киловатты → люксы</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Ватт измеряет энергию; люкс — пригодность сцены для зрения и оптики. 0.1 лк — это уровень полнолуния, то есть рабочий диапазон приборов ночного видения. При смене критерия ценности выручка света становится функцией <em class="accent">эффекта</em>, а не джоулей, и потолок этендю её не ограничивает: пятно 6 км превращается из провала концентрации в готовую спецификацию подсветки квадрата.</p>
+    <div class="sample"><div class="cap">оператор смены товара</div>
+      <div class="core">\(\Lambda:\ \text{кВт}\cdot\text{ч} \rightarrow \text{лк}\)<br>\(R_{\text{lighting}} \propto \text{ценность эффекта}\)</div></div>
+    <p>Три линии сходятся — юнит-экономика, разбор противоречий и состав заказчиков (публичный контракт AFWERX SBIR&nbsp;Phase&nbsp;II<sup class="fn"><a href="https://www.prnewswire.com/news-releases/reflect-orbital-selected-for-sbir-phase-ii-contract-by-afwerx-to-advance-satellite-based-sunlight-redirection-technology-302471870.html">PRN</a></sup>) — указывают в сторону подсветки, а не энергетики. Оговорка после сверки: оборонный рынок компания заявляет <strong>публично</strong> (сайт + контракт), и её CEO прямо говорит о продаже света солнечным фермам до рассвета. Поэтому «военная луна как скрытый главный бизнес» — это <span class="tag-src">интерпретация</span>, гипотеза о доминировании, а не установленный факт. Рамка меняет вопрос, но не доказывает платёжеспособный спрос.</p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Весь фокус — в подмене вопроса. «Сколько электричества даёт зеркало?» — ответ смехотворный. «Что оно даёт?» — включает над выбранным квадратом полную луну, по заказу, в безлунную ночь. Фермеру бесполезно; тому, кому нужна видимость ночью, — уже нет.</p>
+      <p>За такое платят не «по счётчику за киловатты», а как за эффект — как за картину, а не за литры краски. Тогда и 50 тысяч спутников не нужны — хватит куда меньшего числа над нужными регионами. Что из этих рынков окажется главным, покажет не питч, а деньги заказчиков.</p></div>
+
+    <p class="layer">S·06 · регуляторика</p>
+    <h2><span class="n">06.</span> Салями-лицензия</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Лицензия собрана из трёх ограничений: только радиочасть (яркость вне мандата), только один аппарат, возражения по группировке отклонены как преждевременные. Каждое в отдельности корректно; в сумме возникает процедурная дыра — <strong>не существует акта, где оценивается интеграл вреда</strong> <span class="katex-inline">\(X(\Sigma N)\)</span>. Вред кумулятивен и переходит пороги (один аппарат — событие для наблюдателей; 50 000 — по сценарной модели фон неба ×3–4<sup class="fn"><a href="https://arxiv.org/html/2604.09427v1">Hainaut/ESO</a></sup> — уже другое небо), а допуск выдаётся поштучно.</p>
+    <div class="mm-frame">индивидуальное разрешение &nbsp;≠&nbsp; оценка суммарного эффекта системы</div>
+    <p>Существенная оговорка после сверки: FCC прямо заявила, что будущая заявка на группировку не предрешена и будет рассматриваться отдельно. Поэтому «салями» — это <span class="tag-src">гипотеза</span> о возможном институциональном механизме, а не доказанная стратегия компании. Переносимый вывод — <span class="tag-src">предложение</span>, а не факт (<em class="accent">SUM_REGULATION</em>): лицензия на аппарат должна ссылаться на утверждённый бюджет всей констелляции — суммарную яркость, число, площадь, скважность, орбитальный риск — с переходом к следующей фазе только после независимого измерения предыдущей.</p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Дом, где запрещено шуметь. Один жилец: «можно я тихо напою?» — «Можно, один голос не мешает». Потом второй, сотый. Каждому в отдельности отказать не за что — а вместе они хор, при котором не уснуть. Но момента, когда разрешили хор, не было: разрешали голоса, по одному.</p>
+      <p>Ровно так вышло с зеркалом: регулятор честно сказал «яркость — не наш вопрос, а про 50 тысяч поговорим, когда подадут заявку на 50 тысяч». Формально безупречно — и никто не отвечает за хор целиком. Лечится одним: спрашивать разрешение не на спутник, а на всю затею сразу — «вот потолок засветки неба, впишись или не летай».</p></div>
+
+    <p class="layer">S·07 · надсистема</p>
+    <h2><span class="n">07.</span> Ничья темнота</h2>
+    <p class="cut-lab">научно-инженерный срез</p>
+    <p>Юнит-экономика фиктивно положительна, потому что главный расходуемый ресурс — темнота ночного неба — не имеет ни владельца, ни цены и не входит в баланс: классическая трагедия общин. Экстерналии несут астрономия (сценарий 50 000 ярких аппаратов → фон +200–300%, модель Оливье Эно/ESO<sup class="fn"><a href="https://arxiv.org/html/2604.09427v1">arXiv</a></sup> — это <span class="tag-src">сценарий</span>, не измерение), хронобиология (общий вред искусственного света ночью установлен, но доза от кратких проходов не рассчитана) и человек (ослепление, риск для глаз — узкий сценарий прямого наблюдения в крупную оптику). Отличие от Starlink: там блеск паразитен и митигируется; здесь <strong>основной луч тождествен продукту</strong> — хотя рассеяние вне пятна, ориентация вне сеанса и расписание отделимы и регулируемы.</p>
+    <p>Связь с орбитальным каскадом (Kessler) после сверки переквалифицирована честно: доказана <em class="accent">институциональная аналогия</em> механизма допуска; физический изоморфизм (фрагментация майлара, каскад) <strong>не рассчитан</strong> — для самого аппарата FCC приняла двигатели, увод и пассивный сход менее чем за год.</p>
+    <div class="plain"><p class="pl-lab">на общем наречии</p>
+      <p>Кто хозяин ночной темноты? Никто. Ей не выставишь счёт, у неё нет адвоката, её нет ни в одной бухгалтерии. Поэтому бизнес «продаём свет» выглядит прибыльным: главное сырьё достаётся бесплатно — как фабрике у реки, которая не платит за то, что сливает в воду.</p>
+      <p>А расходуется не пустяк: темнота — рабочий инструмент всех телескопов Земли, часы и календарь для птиц и черепах, сон миллиардов. И тонкость: у обычного спутника блеск — побочный эффект, его можно закрасить; у зеркала блеск — сам товар. Мы уже видели этот сюжет — так же, поштучно и без злого умысла, десятилетиями заполняли орбиты железом, пока не встал вопрос, можно ли там вообще летать.</p></div>
+
+    <div class="strata-rule"></div>
+
+    <p class="layer">S·08 · слиток</p>
+    <h2><span class="n">08.</span> Что остаётся после сверки</h2>
+    <p>Материал прошёл независимую внешнюю проверку. Её парадокс: самый эффектный отрицательный вывод пришлось ослабить, а самый практический — усилить. Ниже — только устойчивое ядро, с разметкой по четырём слоям:</p>
+    <div class="legend">
+      <span class="chip"><b>ФАКТ</b> первоисточник</span>
+      <span class="chip"><b>РАСЧЁТ</b> от первых принципов</span>
+      <span class="chip"><b>СЦЕНАРИЙ</b> условная модель</span>
+      <span class="chip"><b>ИНТЕРПРЕТАЦИЯ</b> авторское чтение</span>
+      <span class="chip"><b>ПРЕДЛОЖЕНИЕ</b> нормативная рекомендация</span>
+    </div>
+    <div class="twocol">
+      <div><h4>Доказано устойчиво</h4>
+        <ul>
+          <li>Демонстратор физически осмыслен: 5–6 км и 0.1 лк с 18-м зеркала на 625 км не противоречат оптике.</li>
+          <li>Энергетическая ценность одного аппарата пренебрежимо мала — доли цента за пролёт.</li>
+          <li>Полезное окно привязано к сумеркам (~1.5–2 ч у терминатора).</li>
+          <li>Регуляторный агрегационный разрыв реален: индивидуальный допуск без процедуры оценки суммы.</li>
+        </ul></div>
+      <div><h4>Остаётся гипотезой</h4>
+        <ul>
+          <li>Доминирование оборонного рынка над энергетикой и гражданским светом.</li>
+          <li>«Салями» как выбранная стратегия — FCC заявила непредрешённость.</li>
+          <li>Физический вклад будущей группировки в каскадный риск (не рассчитан).</li>
+          <li>Численные вероятности успеха и финансовые сценарии (без внешней базы).</li>
+        </ul></div>
+    </div>
+    <p>Массовая энергетика <strong>не запрещена</strong> законом природы, но экстремально материалоёмка: для полезной облучённости нужны квадратные километры одновременно сведённой на цель отражающей площади, и экономика такой системы не показана никем. Самый прочный общественный результат кейса — не разоблачение «фиктивного бизнеса», а <em class="accent">реальный разрыв между лицензированием одного аппарата и оценкой агрегированных оптических и орбитальных последствий</em>. Именно он переносится на другие проекты и делает Eärendil-1 сильной иллюстрацией общего механизма.</p>
+        <h3>Что мониторить</h3>
+    <ul class="list">
+      <li>дату запуска: цель компании — 2026, крайний срок лицензии — 09.07.2032;</li>
+      <li>фактическую орбиту после вывода (подтвердит наклонение 88°);</li>
+      <li>заявку на группировку — следующую регуляторную битву;</li>
+      <li>линию UN&nbsp;COPUOS / Dark&nbsp;&amp;&nbsp;Quiet&nbsp;Skies — интернационализацию вопроса;</li>
+      <li>развитие оборонной линии — проверку гипотезы о главном рынке.</li>
+    </ul>
+    <div class="disclaimer"><strong>Дисклеймер.</strong> Это изобретательская экспресс-оценка и карта вопросов, а не инвестиционная, юридическая или техническая рекомендация и не оферта. Ключевые фактические утверждения снабжены ссылками на первоисточники; расчёты, сценарии, интерпретации и предложения размечены как таковые и требуют независимой проверки.</div>
+    <p class="coda">Дима Полёт · CC BY-NC 4.0 · <a href="https://lab.xtriz.tech">lab.xtriz.tech</a></p>
+
+  </div><!-- /ru -->
+
+  </div>
+</div>
+
+<script>
+  (function(){
+    var root=document.documentElement;
+    var lb=document.getElementById('lang-btn'), ll=document.getElementById('lang-label');
+    var tb=document.getElementById('theme-btn'), tl=document.getElementById('theme-label');
+    var sl=null, st=null;
+    try{ sl=localStorage.getItem('earendil-lang'); st=localStorage.getItem('earendil-theme'); }catch(e){}
+    if(sl){ root.setAttribute('data-lang', sl); root.setAttribute('lang', sl); }
+    if(st){ root.setAttribute('data-theme', st); }
+    function syncLang(){ ll.textContent = root.getAttribute('data-lang')==='en' ? 'RU' : 'EN'; }
+    function syncTheme(){ tl.textContent = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark'; }
+    syncLang(); syncTheme();
+    lb.addEventListener('click', function(){
+      var next = root.getAttribute('data-lang')==='en' ? 'ru' : 'en';
+      root.setAttribute('data-lang', next); root.setAttribute('lang', next);
+      try{ localStorage.setItem('earendil-lang', next); }catch(e){}
+      syncLang();
+    });
+    tb.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try{ localStorage.setItem('earendil-theme', next); }catch(e){}
+      syncTheme();
+    });
+  })();
+  document.addEventListener("DOMContentLoaded", function(){
+    var attempts=0, maxAttempts=50;
+    (function render(){
+      if(window.renderMathInElement){
+        renderMathInElement(document.body,{
+          delimiters:[{left:'\\(',right:'\\)',display:false},{left:'$$',right:'$$',display:true}],
+          throwOnError:false
+        });
+        return;
+      }
+      attempts++;
+      if(attempts<maxAttempts){ setTimeout(render,100); }
+      else { console.warn("KaTeX did not load; formulas remain in source notation."); }
+    })();
+  });
+</script>
+</body>
+</html>

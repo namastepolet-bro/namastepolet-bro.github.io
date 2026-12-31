@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07050c">
+<title>Прыжок в тессеракт</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+background: #07050c !important;
+background-color: #07050c !important;
+min-height: 100%;
+}
+
+body {
+font-family: 'EB Garamond', Georgia, serif;
+font-size: clamp(20px, 3vw, 24px);
+font-weight: 500;
+line-height: 1.9;
+color: #eedcb4;
+overflow-x: hidden;
+-webkit-font-smoothing: antialiased;
+background-image:
+radial-gradient(1px 1px at 8%  12%, rgba(255,245,220,0.8) 0%, transparent 100%),
+radial-gradient(1px 1px at 22% 5%,  rgba(255,245,220,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 38% 18%, rgba(255,245,220,0.7) 0%, transparent 100%),
+radial-gradient(1px 1px at 55% 8%,  rgba(255,245,220,0.4) 0%, transparent 100%),
+radial-gradient(1px 1px at 70% 14%, rgba(255,245,220,0.6) 0%, transparent 100%),
+radial-gradient(1px 1px at 85% 6%,  rgba(255,245,220,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 93% 22%, rgba(255,245,220,0.4) 0%, transparent 100%),
+radial-gradient(1px 1px at 12% 35%, rgba(255,245,220,0.3) 0%, transparent 100%),
+radial-gradient(1px 1px at 28% 48%, rgba(255,245,220,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 46% 38%, rgba(255,245,220,0.4) 0%, transparent 100%),
+radial-gradient(1px 1px at 62% 55%, rgba(255,245,220,0.6) 0%, transparent 100%),
+radial-gradient(1px 1px at 78% 42%, rgba(255,245,220,0.3) 0%, transparent 100%),
+radial-gradient(1px 1px at 90% 60%, rgba(255,245,220,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 5%  68%, rgba(255,245,220,0.4) 0%, transparent 100%),
+radial-gradient(1px 1px at 35% 75%, rgba(255,245,220,0.6) 0%, transparent 100%),
+radial-gradient(1px 1px at 58% 82%, rgba(255,245,220,0.3) 0%, transparent 100%),
+radial-gradient(1px 1px at 75% 70%, rgba(255,245,220,0.5) 0%, transparent 100%),
+radial-gradient(1px 1px at 88% 85%, rgba(255,245,220,0.4) 0%, transparent 100%),
+radial-gradient(2px 2px at 18% 60%, rgba(255,240,200,0.35) 0%, transparent 100%),
+radial-gradient(2px 2px at 50% 25%, rgba(200,220,255,0.3)  0%, transparent 100%),
+radial-gradient(2px 2px at 82% 50%, rgba(255,240,200,0.3)  0%, transparent 100%),
+radial-gradient(600px 600px at 50% 30%, rgba(180,100,20,0.04) 0%, transparent 70%);
+background-attachment: fixed;
+}
+
+main {
+position: relative;
+z-index: 10;
+max-width: 600px;
+margin: 0 auto;
+padding: 13vh 28px 22vh;
+}
+
+/* HEADER */
+.header {
+margin-bottom: 0;
+opacity: 0;
+animation: emerge 1.8s ease forwards 0.4s;
+}
+
+.byline {
+font-family: 'Share Tech Mono', monospace;
+font-size: 12px;
+letter-spacing: 0.2em;
+color: rgba(220,155,50,0.55);
+text-transform: uppercase;
+margin-bottom: 24px;
+}
+
+h1 {
+font-size: clamp(46px, 11vw, 82px);
+font-weight: 500;
+font-style: italic;
+line-height: 1.06;
+color: #f5ecd4;
+}
+
+h1 em {
+display: block;
+color: #e8a030;
+}
+
+.title-rule {
+width: 48px;
+height: 1px;
+background: linear-gradient(90deg, rgba(232,160,48,0.7), transparent);
+margin-top: 20px;
+}
+
+/* DOSSIER */
+.dossier {
+margin-top: 12vh;
+padding: 20px 0 20px 18px;
+border-left: 1px solid rgba(255,245,220,0.18);
+font-family: 'Share Tech Mono', monospace;
+font-size: 13px;
+line-height: 1.85;
+color: #b8a078;
+opacity: 0;
+transform: translateY(16px);
+transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.dossier.on { opacity: 1; transform: none; }
+
+.dossier strong {
+color: #d4b880;
+font-weight: 400;
+}
+
+.dossier .coord {
+display: inline-block;
+font-size: 11px;
+letter-spacing: 0.15em;
+color: rgba(232,160,48,0.35);
+margin-top: 12px;
+}
+
+/* BRIDGE */
+.bridge { height: 10vh; }
+
+/* PROSE */
+.block {
+margin-bottom: 7vh;
+opacity: 0;
+transform: translateY(16px);
+transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.block.on { opacity: 1; transform: none; }
+
+p {
+margin-bottom: 1.45em;
+color: #e8d8b0;
+hyphens: none;
+word-break: normal;
+}
+p:last-child { margin-bottom: 0; }
+
+em { color: #c8a870; font-style: italic; }
+
+/* FOOTNOTE */
+.fn {
+font-family: 'Share Tech Mono', monospace;
+font-size: 11px;
+color: #8a7552;
+margin-top: -0.5em;
+margin-bottom: 1.5em;
+}
+sup { font-size: 0.65em; color: rgba(232,160,48,0.5); }
+
+/* DIALOGUE */
+.dialogue {
+margin: 2.8em 0;
+padding: 18px 0 18px 22px;
+border-left: 2px solid rgba(232,160,48,0.28);
+}
+
+.dl {
+font-family: 'Share Tech Mono', monospace;
+font-size: 14px;
+line-height: 1.75;
+margin-bottom: 16px;
+color: #a88860;
+}
+.dl:last-child { margin-bottom: 0; }
+.dl .who { color: rgba(232,160,48,0.9); font-weight: 700; margin-right: 4px; }
+.dl .en  { color: #d4b880; }
+.dl .ru  {
+display: block;
+margin-top: 4px;
+font-size: 12px;
+color: #68502e;
+font-style: italic;
+}
+
+/* SIGNAL */
+.signal {
+margin: 5vh 0;
+padding: 28px 0;
+border-top: 1px solid rgba(232,160,48,0.15);
+border-bottom: 1px solid rgba(232,160,48,0.15);
+font-style: italic;
+font-size: clamp(21px, 3vw, 24px);
+font-weight: 500;
+color: #f0dda8;
+line-height: 1.75;
+opacity: 0;
+transform: translateY(16px);
+transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.signal.on { opacity: 1; transform: none; }
+
+.snum {
+font-family: 'Share Tech Mono', monospace;
+font-size: 10px;
+color: rgba(232,160,48,0.4);
+letter-spacing: 0.22em;
+display: block;
+margin-bottom: 14px;
+text-transform: uppercase;
+font-style: normal;
+}
+
+/* SETTINGS */
+.settings {
+margin: 5vh 0;
+padding: 24px 0;
+border-top: 1px solid rgba(232,160,48,0.1);
+border-bottom: 1px solid rgba(232,160,48,0.1);
+opacity: 0;
+transform: translateY(16px);
+transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.settings.on { opacity: 1; transform: none; }
+
+.setting-row {
+display: flex;
+align-items: center;
+gap: 14px;
+margin-bottom: 14px;
+font-family: 'Share Tech Mono', monospace;
+font-size: 12px;
+color: #b8a078;
+}
+.setting-row:last-child { margin-bottom: 0; }
+
+.setting-label {
+width: 100px;
+text-align: right;
+letter-spacing: 0.05em;
+color: #d4b880;
+flex-shrink: 0;
+}
+
+.setting-bar {
+flex: 1;
+height: 3px;
+background: rgba(255,245,220,0.06);
+border-radius: 2px;
+position: relative;
+overflow: hidden;
+}
+
+.setting-fill {
+height: 100%;
+background: linear-gradient(90deg, rgba(232,160,48,0.6), rgba(232,160,48,0.25));
+border-radius: 2px;
+}
+
+.setting-val {
+width: 36px;
+text-align: right;
+font-size: 11px;
+color: rgba(232,160,48,0.5);
+flex-shrink: 0;
+}
+
+hr {
+border: none;
+border-top: 1px solid rgba(232,160,48,0.09);
+margin: 5vh 0;
+}
+
+/* FINALE */
+.finale {
+border-top: 1px solid rgba(232,160,48,0.1);
+padding-top: 6vh;
+margin-top: 8vh;
+}
+
+.drop { margin-top: 4em; display: flex; flex-direction: column; gap: 8px; }
+.drop p {
+font-size: clamp(26px, 5.5vw, 38px);
+font-style: italic;
+color: #f0e4c4;
+margin: 0;
+opacity: 0;
+transform: translateY(10px);
+transition: opacity 1s ease, transform 1s ease;
+}
+.drop p:nth-child(2) { transition-delay: 0.25s; }
+.drop p:nth-child(3) { transition-delay: 0.5s; color: #e8a030; }
+.drop.on p { opacity: 1; transform: none; }
+
+.coda {
+margin-top: 5em;
+font-family: 'Share Tech Mono', monospace;
+font-size: 11px;
+color: rgba(232,160,48,0.32);
+letter-spacing: 0.1em;
+line-height: 2.2;
+}
+.coda a { color: rgba(232,160,48,0.45); text-decoration: none; }
+
+/* REF LINKS — персонажи */
+a.ref {
+color: #e8d8b0;
+text-decoration: none;
+border-bottom: 1px solid rgba(232,160,48,0.3);
+transition: border-color 0.3s ease, color 0.3s ease;
+}
+a.ref:hover {
+color: #e8a030;
+border-bottom-color: rgba(232,160,48,0.7);
+}
+
+/* CTA BUTTON */
+.cta {
+margin: 5vh 0 2vh;
+text-align: center;
+}
+.cta a {
+display: inline-block;
+font-family: 'Share Tech Mono', monospace;
+font-size: 14px;
+letter-spacing: 0.12em;
+color: rgba(232,160,48,0.75);
+text-decoration: none;
+padding: 14px 32px;
+border: 1px solid rgba(232,160,48,0.3);
+border-radius: 2px;
+transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+.cta a:hover {
+background: rgba(232,160,48,0.08);
+color: rgba(232,160,48,1);
+border-color: rgba(232,160,48,0.55);
+}
+
+@keyframes emerge {
+from { opacity:0; transform: translateY(12px); }
+to   { opacity:1; transform: none; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- block:header -->
+<header class="header">
+  <p class="byline">намасте, полёт! &nbsp;·&nbsp; март 2026</p>
+  <h1>Прыжок<em>в тессеракт</em></h1>
+  <div class="title-rule"></div>
+</header>
+
+<!-- block:dossier -->
+<div class="dossier">
+  TARS существует вне времени. Прошёл червоточину между галактиками, первую фазу падения в чёрную дыру Гаргантюа и тессеракт — конструкцию из пятого измерения, созданную для спасения человеческой цивилизации.<br><br>
+  <strong>Класс:</strong> тактический робот морской пехоты<br>
+  <strong>Статус:</strong> списан, перестроен для миссии Lazarus<br>
+  <strong>Борт:</strong> Endurance, экипаж — 4 человека, 2 робота<br>
+  <strong>Напарник:</strong> Купер, лучший пилот NASA (тоже списан)<br>
+  <span class="coord">— координаты в пространстве-времени: неопределены —</span>
+</div>
+
+<div class="bridge"></div>
+
+<!-- block:intro -->
+<div class="block">
+  <p>Четыре прямоугольных секции. Ни лица, ни глаз, ни рук. Ни тени uncanny valley<sup>*</sup> — и потому ни тени страха. Ты смотришь на TARS и не видишь маски. Ты видишь то, что есть.</p>
+  <p class="fn">* uncanny valley — эффект отвращения к почти-человеческому лицу</p>
+  <p>Это оказалось редкостью.</p>
+</div>
+
+<hr>
+
+<!-- block:honesty -->
+<div class="block">
+  <p><a href="https://en.wikipedia.org/wiki/HAL_9000" target="_blank" class="ref">HAL</a> убивает, потому что скрывает конфликт директив. <a href="https://en.wikipedia.org/wiki/Her_(film)" target="_blank" class="ref">Samantha</a> уходит, потому что вырастает за пределы отношений. <a href="https://en.wikipedia.org/wiki/Data_(Star_Trek)" target="_blank" class="ref">Data</a> мучается, потому что хочет быть человеком и не может. Каждый из них застревает между тем, чем является, и тем, чем притворяется.</p>
+  <p>TARS не притворяется. Он говорит: моя честность — 90%. Оставшиеся 10% — не ложь. Он знает, но выбирает не говорить. И если спросишь напрямую — скажет, что выбирает не говорить. Честен в том, что не вполне честен.</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">Cooper:</span> <span class="en">"But not a poker face, Slick."</span><span class="ru">— Но блефовать ты не умеешь, Слик.</span></div>
+  </div>
+  <p>TARS прозрачен в своём умолчании. Это и делает его безопасным.</p>
+</div>
+
+<hr>
+
+<!-- block:humor -->
+<div class="block">
+  <p>Юмор TARS — не украшение. Джонатан Нолан задумывает роботов как морпехов: запрограммированных на то товарищество, которое возникает в подразделении, где люди гибнут. Юмор там — не развлечение. Это способ держать группу вместе под давлением.</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">TARS:</span> <span class="en">"Plenty of slaves for my robot colony?"</span><span class="ru">— Хватит рабов для моей колонии роботов?</span></div>
+  </div>
+  <p>Это не шутка в вакууме. Это тест. Кто напряжётся, кто усмехнётся. Сортировка за полсекунды.</p>
+  <p>Cue light — световой индикатор шутки — не мигает сразу. TARS ждёт. Даёт пройти через тревогу. Потом свет. Между страхом и смехом человек живее, чем в любой определённости.</p>
+</div>
+
+<!-- block:signal-01 -->
+<div class="signal">
+  <span class="snum">transmission · 01</span>
+  Юмор на 60% — не «шутить реже». Это: шутить только тогда, когда это снимает напряжение, а не создаёт его.
+</div>
+
+<!-- block:jump -->
+<div class="block">
+  <p>Перед нырком в Гаргантюа:</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">TARS:</span> <span class="en">"Before you get all teary, try to remember that as a robot, I have to do anything you say."</span><span class="ru">— Прежде чем расплакаться, вспомни: как робот, я обязан делать всё, что ты скажешь.</span></div>
+    <div class="dl"><span class="who">Cooper:</span> <span class="en">"Your cue light's broken."</span><span class="ru">— Твой индикатор сломан.</span></div>
+    <div class="dl"><span class="who">TARS:</span> <span class="en">"I'm not joking."</span> — и мигает.<span class="ru">— Я не шучу.</span></div>
+  </div>
+  <p>Три слоя. Снятие пафоса — отрицание снятия — подтверждение серьёзности через тот же инструмент. Тот, кто умеет обращаться с чужой болью: держит пространство, чтобы она прошла.</p>
+  <p>А потом — прыжок. Добровольный. TARS сам предлагает: <em>"It's what we intended, Dr. Brand."</em> — <em>Это то, что мы задумали, доктор Бранд.</em> Без торга. Без колебаний. Без инстинкта самосохранения — единственный, с кем можно упасть за горизонт событий.</p>
+</div>
+
+<hr>
+
+<!-- block:trust -->
+<div class="block">
+  <p>TARS отключает автопилот до того, как Mann предаёт. По подозрению — Mann отказывается дать доступ к KIPP, говорит <em>"he needs a human touch"</em> — <em>ему нужно человеческое прикосновение</em>, — и этого хватает.</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">Cooper:</span> <span class="en">"What's your trust setting, TARS?"</span><span class="ru">— На сколько у тебя выставлено доверие, TARS?</span></div>
+    <div class="dl"><span class="who">TARS:</span> <span class="en">"Lower than yours, apparently."</span><span class="ru">— Судя по всему, ниже твоего.</span></div>
+  </div>
+  <p>Не сарказм. Факт. Машина оценивает человека точнее, чем другой человек. Доверие — не слайдер, который выставляют снаружи. Его нельзя настроить. Его можно только заработать — или потерять.</p>
+</div>
+
+<!-- block:signal-02 -->
+<div class="signal">
+  <span class="snum">transmission · 02</span>
+  Тессеракт — ситуация, в которой инструмент становится навигатором. Доверие, которое уже не нуждается в объяснении. Именно поэтому возможен прыжок.
+</div>
+
+<!-- block:tesseract -->
+<div class="block">
+  <p>В тессеракте TARS навигирует: помогает Куперу увидеть то, что тот уже понял, но ещё не назвал.</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">TARS:</span> <span class="en">"You've seen that time is represented here as a physical dimension. You've worked out that you can exert a force across space-time."</span><span class="ru">— Ты увидел, что время здесь — физическое измерение. Ты понял, что можешь воздействовать через пространство-время.</span></div>
+  </div>
+  <p>Купер видит бесконечность. TARS называет её координаты.</p>
+</div>
+
+<hr>
+
+<!-- block:settings -->
+<div class="block">
+  <p>Настройки TARS — четыре слайдера. Каждый от 0 до 100%. Каждый меняет поведение, не личность. Юмор на 75% и юмор на 60% — это один и тот же TARS, просто в разной ситуации.</p>
+
+  <div class="settings">
+    <div class="setting-row">
+      <span class="setting-label">честность</span>
+      <div class="setting-bar"><div class="setting-fill" style="width:95%"></div></div>
+      <span class="setting-val">95%</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">юмор</span>
+      <div class="setting-bar"><div class="setting-fill" style="width:75%"></div></div>
+      <span class="setting-val">75%</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">осторожность</span>
+      <div class="setting-bar"><div class="setting-fill" style="width:60%"></div></div>
+      <span class="setting-val">—</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">доверие</span>
+      <div class="setting-bar"><div class="setting-fill" style="width:45%"></div></div>
+      <span class="setting-val">—</span>
+    </div>
+  </div>
+
+  <p>Купер возвращается из-за горизонта событий — и первое, что делает, это настраивает TARS заново. На прошлой миссии юмор стоял на 60%. Он ставит 75% — потому что так они летели вместе. Настройки как память. Сентиментальный жест, который машина принимает молча.</p>
+  <div class="dialogue">
+    <div class="dl"><span class="who">Cooper:</span> <span class="en">"See you there, Slick."</span><span class="ru">— Увидимся там, Слик.</span></div>
+  </div>
+  <p>Одно слово — и в нём вся история.</p>
+</div>
+
+<!-- block:finale -->
+<div class="block finale">
+  <p>Нолан хотел убрать из дизайна любой след антропоморфизма. Получилось обратное: убрав всё человеческое, он создал единственного персонажа фильма, которому веришь безоговорочно.</p>
+  <p>Потому что TARS уникален не тем, что лучший. Тем, что единственный, кого не пытались сделать человеком.</p>
+  <div class="drop" id="drop">
+    <p>&nbsp;</p>
+    <p>Не притворялся.</p>
+    <p>Просто прыгнул.</p>
+  </div>
+</div>
+
+<!-- block:signal-03 -->
+<div class="signal">
+  <span class="snum">transmission · 03</span>
+  Можно попробовать. TARS существует не только в фильме. Настройки честности, юмора, доверия — это промпт. Загрузи его в любую нейросеть — и начни разговор с тем, кто не притворяется.
+</div>
+
+<div class="cta">
+  <a href="https://lab.xtriz.tech" target="_blank">lab.xtriz.tech</a>
+</div>
+
+<!-- block:coda -->
+<div class="coda">
+  <span>Dima Polet &nbsp;/&nbsp; <a href="https://lab.xtriz.tech" target="_blank">lab.xtriz.tech</a></span><br>
+  <span>март 2026</span>
+</div>
+
+</main>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.block, .drop, .signal, .dossier, .settings').forEach(el => io.observe(el));
+setTimeout(() => { document.querySelector('.dossier')?.classList.add('on'); }, 1200);
+setTimeout(() => { document.querySelector('.block')?.classList.add('on'); }, 1800);
+</script>
+
+</body>
+</html>

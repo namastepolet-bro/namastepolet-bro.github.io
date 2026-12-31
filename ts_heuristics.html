@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07050c">
+<title>Эвристики траблшутера</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07050c;
+  --ink:#e8d8b0;
+  --ink2:#eedcb4;
+  --hi:#f5ecd4;
+  --amber:#e8a030;
+  --amber-d:#c8a870;
+  --mono:'Share Tech Mono',monospace;
+  --serif:'EB Garamond',Georgia,serif;
+  --line:rgba(232,160,48,0.15);
+  --line2:rgba(255,245,220,0.12);
+  --sf:rgba(255,245,220,0.03);
+  --tt:#8a7552;
+}
+html{font-size:17px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased;background:#07050c!important}
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background:#07050c!important;
+  line-height:1.85;
+  font-weight:500;
+  overflow-x:hidden;
+  background-image:
+  radial-gradient(1px 1px at 8% 12%, rgba(255,245,220,0.8) 0%, transparent 100%),
+  radial-gradient(1px 1px at 22% 5%, rgba(255,245,220,0.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 38% 18%, rgba(255,245,220,0.7) 0%, transparent 100%),
+  radial-gradient(1px 1px at 55% 8%, rgba(255,245,220,0.4) 0%, transparent 100%),
+  radial-gradient(1px 1px at 70% 14%, rgba(255,245,220,0.6) 0%, transparent 100%),
+  radial-gradient(1px 1px at 85% 6%, rgba(255,245,220,0.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 93% 22%, rgba(255,245,220,0.4) 0%, transparent 100%),
+  radial-gradient(1px 1px at 12% 35%, rgba(255,245,220,0.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 28% 48%, rgba(255,245,220,0.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 46% 38%, rgba(255,245,220,0.4) 0%, transparent 100%),
+  radial-gradient(1px 1px at 62% 55%, rgba(255,245,220,0.6) 0%, transparent 100%),
+  radial-gradient(1px 1px at 78% 42%, rgba(255,245,220,0.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 90% 60%, rgba(255,245,220,0.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 5% 68%, rgba(255,245,220,0.4) 0%, transparent 100%),
+  radial-gradient(1px 1px at 35% 75%, rgba(255,245,220,0.6) 0%, transparent 100%),
+  radial-gradient(1px 1px at 58% 82%, rgba(255,245,220,0.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 75% 70%, rgba(255,245,220,0.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 88% 85%, rgba(255,245,220,0.4) 0%, transparent 100%),
+  radial-gradient(2px 2px at 18% 60%, rgba(255,240,200,0.35) 0%, transparent 100%),
+  radial-gradient(2px 2px at 50% 25%, rgba(200,220,255,0.3) 0%, transparent 100%),
+  radial-gradient(2px 2px at 82% 50%, rgba(255,240,200,0.3) 0%, transparent 100%),
+  radial-gradient(700px 700px at 50% 20%, rgba(180,100,20,0.05) 0%, transparent 70%);
+  background-attachment:fixed;
+}
+
+/* LANG SYSTEM */
+[data-l="en"]{display:none}
+body.en [data-l="ru"]{display:none}
+body.en [data-l="en"]{display:revert}
+
+/* PROGRESS */
+.prog{position:fixed;top:0;left:0;height:2px;background:var(--amber);z-index:200;width:0;transition:width .1s;box-shadow:0 0 8px rgba(232,160,48,.6)}
+
+/* NAV */
+.nav{position:fixed;top:2px;left:0;right:0;z-index:150;background:rgba(7,5,12,0.88)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.nav-l{display:flex;align-items:center;gap:.2rem;overflow-x:auto;scrollbar-width:none}
+.nav-l::-webkit-scrollbar{display:none}
+.nav-b{font-family:var(--mono);font-size:.78rem;font-weight:400;letter-spacing:.12em;color:var(--amber);cursor:pointer;margin-right:.8rem;flex-shrink:0}
+.pill{font-family:var(--mono);font-size:.56rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--tt);padding:.25rem .6rem;border-radius:100px;cursor:pointer;transition:all .2s;flex-shrink:0;border:1px solid transparent}
+.pill:hover{color:var(--ink);background:var(--sf)}
+.pill.on{color:var(--amber);border-color:rgba(232,160,48,.35);background:rgba(232,160,48,.08)}
+
+/* NAV LANG */
+.nav-lang{display:flex;gap:0;flex-shrink:0;border:1px solid var(--line);border-radius:100px;overflow:hidden}
+.nav-lang button{font-family:var(--mono);font-size:.6rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .7rem;border:none;cursor:pointer;background:transparent;color:var(--tt);transition:all .2s}
+.nav-lang button.on{background:var(--amber);color:#07050c}
+
+/* BTT */
+.btt{position:fixed;bottom:2rem;right:2rem;width:40px;height:40px;border-radius:50%;background:var(--amber);color:#07050c;border:none;font-size:1rem;cursor:pointer;opacity:0;pointer-events:none;transition:all .3s;display:flex;align-items:center;justify-content:center;z-index:100;box-shadow:0 3px 18px rgba(232,160,48,.4)}
+.btt.show{opacity:1;pointer-events:auto}
+
+/* HERO */
+.hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 2rem 50px;position:relative;opacity:0;animation:emerge 1.8s ease forwards .3s}
+.hero-n{font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:rgba(232,160,48,.55);margin-bottom:1.6rem}
+.hero h1{font-family:var(--serif);font-size:clamp(2.8rem,8vw,4.6rem);font-weight:500;font-style:italic;color:var(--hi);line-height:1.08;letter-spacing:-.01em;margin-bottom:1rem;max-width:640px}
+.hero .deck{font-family:var(--serif);font-size:1.15rem;font-style:italic;color:var(--amber-d);line-height:1.7;max-width:480px;margin-bottom:2.2rem}
+.hero .credits{font-family:var(--mono);font-size:.72rem;color:var(--tt);line-height:2;margin-bottom:2.5rem}
+.hero .credits strong{font-weight:400;color:var(--amber-d)}
+.hero .credits a{color:var(--amber);text-decoration:none}
+
+/* BIG LANG SWITCH */
+.lang-big{display:flex;justify-content:center;gap:0;margin-bottom:1.6rem}
+.lang-big button{font-family:var(--serif);font-size:1.1rem;font-weight:500;font-style:italic;letter-spacing:.04em;padding:.65rem 2.2rem;border:1px solid var(--line);cursor:pointer;transition:all .25s;background:transparent!important;color:var(--tt)}
+.lang-big button:first-child{border-radius:100px 0 0 100px}
+.lang-big button:last-child{border-radius:0 100px 100px 0;border-left:none}
+.lang-big button.on{background:var(--amber)!important;border-color:var(--amber);color:#07050c}
+.lang-big button:not(.on):hover{color:var(--ink);border-color:var(--amber)}
+
+.hero::after{content:'';position:absolute;bottom:2vh;left:50%;transform:translateX(-50%);width:48px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,160,48,.7),transparent)}
+
+/* LAYOUT */
+section{scroll-margin-top:54px;opacity:0;transform:translateY(20px);transition:opacity 1.1s ease,transform 1.1s ease}
+section.on{opacity:1;transform:none}
+.w{max-width:680px;margin:0 auto;padding:0 2rem}
+.band{padding:5rem 0;border-top:1px solid var(--line2)}
+.band-alt{background:rgba(255,245,220,0.018)!important}
+
+/* SECTION NUMBERS */
+.sn{font-family:var(--serif);font-size:5.5rem;font-weight:500;font-style:italic;color:rgba(232,160,48,.14);line-height:1;margin-bottom:-1.4rem;letter-spacing:-.02em}
+
+/* TYPOGRAPHY */
+.sh{font-family:var(--serif);font-size:1.8rem;font-weight:500;font-style:italic;color:var(--hi);line-height:1.2;margin-bottom:1.8rem}
+.h3{font-family:var(--mono);font-size:.82rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin:2rem 0 .6rem}
+p{margin-bottom:1rem;font-size:1rem;color:var(--ink)}
+.lead{font-size:1.02rem;color:var(--amber-d)}
+
+/* PRINCIPLE BLOCKS */
+.pr{margin:1.6rem 0;padding:1.3rem 0;border-top:1px solid var(--line2)}
+.pr:first-of-type{border-top:none;padding-top:0}
+.pr-name{font-family:var(--serif);font-size:1.3rem;font-weight:500;font-style:italic;color:var(--hi);margin-bottom:.4rem}
+.pr-body{font-size:.98rem;color:var(--amber-d);line-height:1.85}
+.pr-body strong{color:var(--hi);font-weight:500}
+
+/* STRATAGEMS */
+.stg{display:grid;gap:0;margin:1rem 0}
+.stg[data-l="en"]{display:none}
+body.en .stg[data-l="ru"]{display:none}
+.stg-item{display:flex;align-items:baseline;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--line2)}
+.stg-item:last-child{border-bottom:none}
+.stg-n{font-family:var(--serif);font-size:2rem;font-weight:500;font-style:italic;color:var(--amber);opacity:.5;min-width:1.8rem;text-align:right;line-height:1}
+.stg-t{font-family:var(--serif);font-size:1.08rem;font-weight:500;color:var(--ink);line-height:1.6}
+
+/* QUOTE */
+.bq{position:relative;margin:2rem 0;padding:1rem 0 1rem 1.8rem;font-family:var(--serif);font-size:1.35rem;font-style:italic;color:var(--hi);line-height:1.55}
+.bq::before{content:'';position:absolute;left:0;top:0;width:2px;height:100%;background:var(--amber);border-radius:2px}
+
+/* RESOLUTION LIST */
+.res{margin:.8rem 0}
+.res-item{font-size:.98rem;line-height:1.8;padding:.2rem 0 .2rem 1.4rem;position:relative;color:var(--amber-d)}
+.res-item::before{content:'';position:absolute;left:.3rem;top:.7rem;width:5px;height:5px;border:1px solid var(--amber);border-radius:50%;opacity:.7}
+.res-item em{font-style:italic;color:var(--amber);font-weight:500}
+
+/* TABLE */
+.mx{overflow-x:auto;margin:1.5rem 0;border-radius:4px;border:1px solid var(--line)}
+table{border-collapse:collapse;font-family:var(--mono);font-size:.74rem;width:100%}
+th{font-weight:400;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);padding:.65rem .75rem;text-align:left;background:rgba(232,160,48,.06)!important;border-bottom:1px solid var(--line)}
+td{padding:.5rem .75rem;border-bottom:1px solid var(--line2);color:var(--amber-d)}
+
+/* AUTHOR */
+.author{margin:2rem 0;padding:1.6rem 1.8rem;background:rgba(232,160,48,.04);border:1px solid var(--line);border-radius:6px}
+.author-name{font-family:var(--serif);font-size:1.3rem;font-weight:500;font-style:italic;color:var(--hi);margin-bottom:.5rem}
+.author-bio{font-size:.96rem;line-height:1.82;color:var(--amber-d)}
+.author-links{margin-top:.7rem;font-family:var(--mono);font-size:.78rem;line-height:2}
+.author-links a{color:var(--amber);text-decoration:none}
+
+/* FOOTER */
+.foot{text-align:center;padding:3.5rem 2rem 2.5rem;border-top:1px solid var(--line);margin-top:1rem}
+.foot p{font-family:var(--mono);font-size:.7rem;color:var(--tt);letter-spacing:.06em}
+.foot a{color:var(--amber);text-decoration:none}
+
+@keyframes emerge{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+@media(max-width:640px){
+  html{font-size:15.5px}
+  .hero{min-height:82vh;padding:95px 1.5rem 40px}
+  .hero h1{font-size:2.5rem}
+  .lang-big button{font-size:1rem;padding:.55rem 1.7rem}
+  .sn{font-size:3.8rem}
+  .w{padding:0 1.3rem}
+  .band{padding:3.8rem 0}
+  .nav{padding:0 .9rem;height:42px}
+  .nav-b{font-size:.72rem;margin-right:.5rem}
+  .btt{bottom:1.2rem;right:1.2rem;width:36px;height:36px}
+}
+
+/* PUNCH CARDS */
+.pcs{margin:1.5rem 0 0}
+.pc{border:1px solid var(--line);border-radius:4px;margin-bottom:.7rem;background:rgba(255,245,220,0.02);overflow:hidden}
+.pc[open]{border-color:rgba(232,160,48,.4)}
+.pc-s{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;font-family:var(--serif);transition:background .2s}
+.pc-s::-webkit-details-marker{display:none}
+.pc-s:hover{background:rgba(232,160,48,.05)}
+.pc-n{font-family:var(--mono);font-size:.78rem;color:var(--amber);opacity:.7;flex-shrink:0}
+.pc-t{font-size:1.18rem;font-style:italic;font-weight:500;color:var(--hi);flex:1}
+.pc-x{font-family:var(--mono);font-size:1.2rem;color:var(--amber);opacity:.6;flex-shrink:0;transition:transform .2s}
+.pc[open] .pc-x{transform:rotate(45deg)}
+.pc-body{position:relative;border-top:1px solid var(--line2);padding:1.1rem}
+.pc-copy{position:absolute;top:.7rem;right:.7rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);background:rgba(232,160,48,.08);border:1px solid var(--line);border-radius:3px;padding:.35rem .7rem;cursor:pointer;transition:all .2s;z-index:2}
+.pc-copy:hover{background:rgba(232,160,48,.18);color:var(--hi)}
+.pc-copy.done{color:#07050c;background:var(--amber);border-color:var(--amber)}
+.pc-pre{font-family:var(--mono);font-size:.74rem;line-height:1.7;color:var(--amber-d);white-space:pre-wrap;word-break:break-word;margin:0;padding-top:1.6rem;-webkit-overflow-scrolling:touch}
+.pc-pre::selection{background:rgba(232,160,48,.3);color:var(--hi)}
+@media(max-width:640px){.pc-pre{font-size:.7rem}.pc-t{font-size:1.05rem}}
+</style>
+</head>
+<body id="top">
+
+<div class="prog" id="prog"></div>
+
+<nav class="nav">
+  <div class="nav-l">
+    <span class="nav-b" onclick="navTo('top')">TSH</span>
+    <span class="pill" onclick="navTo('principles')">I</span>
+    <span class="pill" onclick="navTo('methods')">II</span>
+    <span class="pill" onclick="navTo('stratagems')">III</span>
+    <span class="pill" onclick="navTo('posture')">IV</span>
+    <span class="pill" onclick="navTo('practice')">V</span>
+    <span class="pill" onclick="navTo('arch')">VI</span>
+    <span class="pill" onclick="navTo('author')">VII</span>
+  </div>
+  <div class="nav-lang">
+    <button id="nr" class="on" onclick="setLang('ru')">RU</button>
+    <button id="ne" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<button class="btt" id="btt" onclick="navTo('top')">&#8593;</button>
+
+<!-- =============== HERO =============== -->
+<div class="hero">
+  <div class="hero-n" data-l="ru">Инструмент</div>
+  <div class="hero-n" data-l="en">Instrument</div>
+  <h1 data-l="ru">Эвристики<br>траблшутера</h1>
+  <h1 data-l="en">Troubleshooter's<br>Heuristics</h1>
+  <p class="deck" data-l="ru">Принципы, методы, стратагемы. Не учебник -- рабочий лист.</p>
+  <p class="deck" data-l="en">Principles, methods, stratagems. Not a textbook -- a working sheet.</p>
+
+  <!-- BIG LANG SWITCH -->
+  <div class="lang-big">
+    <button id="br" class="on" onclick="setLang('ru')">Русский</button>
+    <button id="be" onclick="setLang('en')">English</button>
+  </div>
+
+  <div class="credits">
+    <span data-l="ru"><strong>Сергей Фаер</strong> -- методология<br><strong>Dima Polet</strong> -- редактура, 2026--27<br><a href="https://lab.xtriz.tech" target="_blank" rel="noopener">lab.xtriz.tech</a></span>
+    <span data-l="en"><strong>Sergey Faer</strong> -- methodology<br><strong>Dima Polet</strong> -- editor, 2026--27<br><a href="https://lab.xtriz.tech" target="_blank" rel="noopener">lab.xtriz.tech</a></span>
+  </div>
+</div>
+
+<!-- =============== I =============== -->
+<section id="principles" class="band band-alt"><div class="w">
+  <div class="sn">I</div>
+  <h2 class="sh" data-l="ru">Три принципа</h2>
+  <h2 class="sh" data-l="en">Three Principles</h2>
+  <div data-l="ru">
+    <div class="pr"><div class="pr-name">Идеальность</div><div class="pr-body">Идеальная система -- та, которой нет, а функция выполняется. Стоимость решения стремится к нулю. Всё, что нужно, уже под рукой.</div></div>
+    <div class="pr"><div class="pr-name">Противоречие</div><div class="pr-body">В основе сложной задачи -- противоречие. Не искать компромисс: <strong>обострить и разрешить</strong>. Три оси: время, пространство, отношение.</div></div>
+    <div class="pr"><div class="pr-name">Ресурсность</div><div class="pr-body">Всё необходимое для решения уже есть рядом. Превращать недостатки в ресурсы. Ставить вредные факторы на работу.</div></div>
+  </div>
+  <div data-l="en">
+    <div class="pr"><div class="pr-name">Ideality</div><div class="pr-body">The ideal system is the one that does not exist -- yet its function is performed. Solution cost tends toward zero. Everything you need is already at hand.</div></div>
+    <div class="pr"><div class="pr-name">Contradiction</div><div class="pr-body">At the heart of every hard problem is a contradiction. Do not compromise: <strong>sharpen and resolve</strong>. Three axes: time, space, relation.</div></div>
+    <div class="pr"><div class="pr-name">Resourcefulness</div><div class="pr-body">Everything you need for the solution is already nearby. Turn deficiencies into resources. Put harmful factors to work.</div></div>
+  </div>
+</div></section>
+
+<!-- =============== II =============== -->
+<section id="methods" class="band"><div class="w">
+  <div class="sn">II</div>
+  <h2 class="sh" data-l="ru">Три метода</h2>
+  <h2 class="sh" data-l="en">Three Methods</h2>
+  <div data-l="ru">
+    <div class="pr"><div class="pr-name">Метод парадоксов</div><div class="pr-body">Сформулировать задачу как парадокс: &laquo;чем хуже, тем лучше&raquo;. Набрать 10--15 формулировок. Решение -- то, которое реализует парадокс.</div></div>
+    <div class="pr"><div class="pr-name">Управляемый инсайт</div><div class="pr-body">Не хватать первое решение. Накопить критическую массу парадоксальных формулировок. Озарение приходит через их синергию.</div></div>
+    <div class="pr"><div class="pr-name">Разрешение противоречий</div><div class="res"><div class="res-item"><em>Во времени:</em> развести требования по моментам.</div><div class="res-item"><em>В пространстве:</em> по частям системы.</div><div class="res-item"><em>В отношении:</em> разные свойства для разных взаимодействий.</div></div></div>
+  </div>
+  <div data-l="en">
+    <div class="pr"><div class="pr-name">The Paradox Method</div><div class="pr-body">Frame the problem as a paradox: "the worse, the better." Collect 10--15 formulations. The solution is the one that realises the paradox.</div></div>
+    <div class="pr"><div class="pr-name">Guided Insight</div><div class="pr-body">Do not seize the first solution. Accumulate a critical mass of paradoxical formulations. The eureka arrives through their synergy.</div></div>
+    <div class="pr"><div class="pr-name">Contradiction Resolution</div><div class="res"><div class="res-item"><em>In time:</em> separate conflicting requirements across moments.</div><div class="res-item"><em>In space:</em> across parts of the system.</div><div class="res-item"><em>In relation:</em> different properties for different interactions.</div></div></div>
+  </div>
+</div></section>
+
+<!-- =============== III =============== -->
+<section id="stratagems" class="band band-alt"><div class="w">
+  <div class="sn">III</div>
+  <h2 class="sh" data-l="ru">Восемь стратагем</h2>
+  <h2 class="sh" data-l="en">Eight Stratagems</h2>
+  <div class="stg" data-l="ru">
+    <div class="stg-item"><span class="stg-n">1</span><span class="stg-t">Каждый шаг приближает к победе.</span></div>
+    <div class="stg-item"><span class="stg-n">2</span><span class="stg-t">Любое нападение -- энергия для нас.</span></div>
+    <div class="stg-item"><span class="stg-n">3</span><span class="stg-t">Нет неразрешимых задач -- нужна смелость.</span></div>
+    <div class="stg-item"><span class="stg-n">4</span><span class="stg-t">Вопрос важнее ответа.</span></div>
+    <div class="stg-item"><span class="stg-n">5</span><span class="stg-t">Задача не решается -- усложни её.</span></div>
+    <div class="stg-item"><span class="stg-n">6</span><span class="stg-t">Всё необходимое уже рядом.</span></div>
+    <div class="stg-item"><span class="stg-n">7</span><span class="stg-t">Хорошее решение придумывают. Идеальное -- видят.</span></div>
+    <div class="stg-item"><span class="stg-n">8</span><span class="stg-t">Парадокс -- не тупик, а прорыв.</span></div>
+  </div>
+  <div class="stg" data-l="en">
+    <div class="stg-item"><span class="stg-n">1</span><span class="stg-t">Every step advances toward victory.</span></div>
+    <div class="stg-item"><span class="stg-n">2</span><span class="stg-t">Any attack is energy for us.</span></div>
+    <div class="stg-item"><span class="stg-n">3</span><span class="stg-t">No problem is unsolvable. What is needed is courage.</span></div>
+    <div class="stg-item"><span class="stg-n">4</span><span class="stg-t">The question matters more than the answer.</span></div>
+    <div class="stg-item"><span class="stg-n">5</span><span class="stg-t">If a problem resists -- make it harder.</span></div>
+    <div class="stg-item"><span class="stg-n">6</span><span class="stg-t">Everything you need is already nearby.</span></div>
+    <div class="stg-item"><span class="stg-n">7</span><span class="stg-t">A good solution is invented. An ideal one is seen.</span></div>
+    <div class="stg-item"><span class="stg-n">8</span><span class="stg-t">A paradox is not a dead end. It is a breakthrough.</span></div>
+  </div>
+</div></section>
+
+<!-- =============== IV =============== -->
+<section id="posture" class="band"><div class="w">
+  <div class="sn">IV</div>
+  <h2 class="sh" data-l="ru">Позиция</h2>
+  <h2 class="sh" data-l="en">Posture</h2>
+  <div class="bq" data-l="ru">Будьте реалистами -- решайте только неразрешимые задачи.</div>
+  <div class="bq" data-l="en">Be a realist -- only tackle the impossible.</div>
+  <div data-l="ru">
+    <div class="pr"><div class="pr-name">Смелость</div><div class="pr-body">Не бояться неразрешимого. Верить, что идеальное решение существует.</div></div>
+    <div class="pr"><div class="pr-name">Нацеленность</div><div class="pr-body">Не останавливаться на &laquo;хорошем&raquo;. Нулевые затраты -- ориентир.</div></div>
+    <div class="pr"><div class="pr-name">Настойчивость</div><div class="pr-body">Сколько ресурсов -- столько решений. Генерировать множество. Доводить до железа.</div></div>
+  </div>
+  <div data-l="en">
+    <div class="pr"><div class="pr-name">Boldness</div><div class="pr-body">Do not fear the unsolvable. Trust that the ideal solution exists.</div></div>
+    <div class="pr"><div class="pr-name">Drive</div><div class="pr-body">Do not stop at "good enough." Zero cost is the compass.</div></div>
+    <div class="pr"><div class="pr-name">Persistence</div><div class="pr-body">As many resources as there are, that many solutions exist. Generate many. Follow through.</div></div>
+  </div>
+</div></section>
+
+<!-- =============== V =============== -->
+<section id="practice" class="band band-alt"><div class="w">
+  <div class="sn">V</div>
+  <h2 class="sh" data-l="ru">Практика</h2>
+  <h2 class="sh" data-l="en">Practice</h2>
+  <div data-l="ru">
+    <div class="h3">Формулировка</div><p class="lead">Чистый лист. Не верить предшественникам. Обострить противоречие. Формулировать парадоксом.</p>
+    <div class="h3">Поиск</div><p class="lead">Много вариантов. Все ресурсы. Нулевые затраты. Каждое решение -- проверка на идеальность.</p>
+    <div class="h3">Реализация</div><p class="lead">Конкретика. Вторичные задачи. План внедрения. Ограничения.</p>
+  </div>
+  <div data-l="en">
+    <div class="h3">Framing</div><p class="lead">Blank slate. Distrust predecessors. Sharpen the contradiction. Formulate as paradox.</p>
+    <div class="h3">Search</div><p class="lead">Many options. Every resource. Zero cost. Every candidate -- tested against ideality.</p>
+    <div class="h3">Execution</div><p class="lead">Specifics. Secondary problems. Rollout plan. Constraints.</p>
+  </div>
+</div></section>
+
+<!-- =============== VI =============== -->
+<section id="arch" class="band"><div class="w">
+  <div class="sn">VI</div>
+  <h2 class="sh" data-l="ru">Архитектура</h2>
+  <h2 class="sh" data-l="en">Architecture</h2>
+  <p class="lead" data-l="ru">Десять перфокарт. Каждая — концентрат блока: определения, алгоритмы, примеры, контрольные вопросы. Раскрой, скопируй моноширинный текст, вставь в любую нейросеть — и работай.</p>
+  <p class="lead" data-l="en">Ten punch-cards. Each is a concentrate of a block: definitions, algorithms, examples, control questions. Expand, copy the monospace text, paste into any neural net — and work.</p>
+  <div class="pcs" data-l="ru">
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">01</span><span class="pc-t">Принцип идеальности</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Определение:
+Идеальное решение - это когда системы/затрат нет, а функция выполняется. Чем меньше затрат на получение полезного эффекта, тем идеальнее решение.
+Формула расширенной идеальности:
+&quot;Системы нет, а максимальное количество функций выполняется качественно и мгновенно&quot;
+
+### КЛЮЧЕВЫЕ АСПЕКТЫ:
+1. Стремление к нулевым затратам:
+  - Энергии
+  - Материалов
+  - Времени
+  - Пространства
+  - Рисков
+  - Человеческих усилий
+2. Этапы жизненного цикла для оптимизации:
+  - Производство
+  - Закупка
+  - Транспортировка
+  - Функционирование
+  - Ремонт
+  - Утилизация
+3. Признаки идеального решения:
+  - Система сама себя обслуживает
+  - Вредные факторы превращаются в полезные
+  - Побочные эффекты становятся новыми функциями
+  - Один элемент выполняет несколько функций
+  - Функция передается в надсистему
+
+### ПРИМЕРЫ ПРИМЕНЕНИЯ:
+1. Техническая сфера:
+  - Дезинфицирующие поверхности из меди и серебра - металл сам себя дезинфицирует
+  - Самонакачивающиеся шины Goodyear - колесо само поддерживает давление
+  - Защита от копирования, встроенная в саму 3D-модель - продукт сам себя защищает
+2. Бизнес-сфера:
+  - Идеальное управление - когда управления нет, а функции выполняются
+  - Идеальный контроль - когда контроля нет, а требования соблюдаются
+  - Идеальный офис - когда офиса нет, а коммуникация есть
+3. Социальная сфера:
+  - Ветряные электростанции используют холодильные склады как аккумуляторы
+  - Заключенные помогают раскрывать преступления, изучая нераскрытые дела
+  - Пользователи сами модерируют контент
+
+### АЛГОРИТМ ПРИМЕНЕНИЯ:
+1. Анализ системы:
+  - Выделить основную полезную функцию
+  - Посчитать все виды затрат
+  - Определить вредные эффекты
+2. Формулировка идеала:
+  - &quot;Система отсутствует, но функция X выполняется&quot;
+  - &quot;Вредный эффект Y становится полезным&quot;
+  - &quot;Элемент Z берет на себя новые функции&quot;
+3. Поиск решений:
+  - Как выполнить функцию без системы?
+  - Какие ресурсы можно использовать?
+  - Как превратить недостатки в достоинства?
+4. Проверка идеальности:
+  - Затраты стремятся к нулю?
+  - Функции выполняются качественно?
+  - Система самодостаточна?
+
+### ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ:
+1. Начинать с максимально идеального образа решения
+2. Не бояться &quot;невозможных&quot; формулировок
+3. Искать решения на стыке областей
+4. Использовать ресурсы надсистемы
+5. Объединять функции элементов
+6. Передавать функции в другие системы
+
+### ЧАСТЫЕ ОШИБКИ:
+1. Компромиссные решения вместо идеальных
+2. Автоматизация неэффективных процессов
+3. Добавление новых систем вместо упрощения
+4. Игнорирование доступных ресурсов
+5. Страх радикальных изменений
+
+### КОНТРОЛЬНЫЕ ВОПРОСЫ:
+1. Какие затраты можно еще убрать?
+2. Какие функции можно объединить?
+3. Какие вредные эффекты можно использовать?
+4. Какие ресурсы остались неиспользованными?
+5. Как сделать систему более самостоятельной?</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">02</span><span class="pc-t">Принцип противоречий</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Определение:
+Противоречие возникает, когда система должна обладать взаимоисключающими свойствами для выполнения разных требований.
+Ключевые формулировки противоречий:
+  - &quot;Объект должен иметь свойство А, чтобы... и должен иметь свойство анти-А, чтобы...&quot;
+  - &quot;Объект должен оказывать действие А, чтобы... и должен оказывать антидействие А, чтобы...&quot;
+  - &quot;Объект должен иметь свойство А, чтобы... и не должен иметь свойство А, чтобы...&quot;
+
+### СПОСОБЫ РАЗРЕШЕНИЯ:
+1. Во времени:
+  - Разнести противоречивые свойства во времени
+  - Чередовать противоположные состояния
+  - Использовать переходные процессы
+Пример: Строитель Сострат сделал надпись на стене, закрыл ее слоем известки с именем правителя. Известка выветрилась - появилось его имя.
+2. В пространстве:
+  - Разнести противоречивые свойства в разных частях системы
+  - Использовать разные зоны для разных функций
+  - Создать промежуточные области
+Пример: Для сокращения вылета трапа ступеньки расположили в шахматном порядке.
+3. В отношениях/взаимодействиях:
+  - Сделать свойство относительным для разных взаимодействий
+  - Использовать разные режимы работы
+  - Менять характер взаимодействия
+Пример: Вращающаяся щетка для чистки корабля - одна часть вращается в одну сторону, другая в противоположную.
+
+### АЛГОРИТМ РАБОТЫ С ПРОТИВОРЕЧИЯМИ:
+1. Выявление противоречия:
+  - Определить конфликтующие требования
+  - Сформулировать четко &quot;должен и не должен&quot;
+  - Найти причину конфликта
+2. Обострение противоречия:
+  - Довести требования до предела
+  - Убрать возможность компромисса
+  - Сделать конфликт очевидным
+3. Поиск способа разрешения:
+  - Проверить возможность разнесения во времени
+  - Рассмотреть разделение в пространстве
+  - Изучить варианты изменения отношений
+4. Проверка решения:
+  - Оба требования выполняются полностью?
+  - Нет ли компромисса?
+  - Не появились ли новые противоречия?
+
+### ПРИМЕРЫ ИЗ РАЗНЫХ СФЕР:
+1. Технические:
+  - Дверь должна быть открыта для людей и закрыта для воздуха (вращающаяся дверь)
+  - Крыша парника должна пропускать свет и сохранять тепло
+  - Конструкция должна быть прочной и легкой
+2. Бизнес:
+  - Продукт должен быть качественным и недорогим
+  - Сотрудников надо контролировать и давать им свободу
+  - Нужно стандартизировать процессы и поощрять креативность
+3. Социальные:
+  - Наказание должно быть строгим и гуманным
+  - Образование массовым и индивидуальным
+  - Правила четкими и гибкими
+
+### ТИПИЧНЫЕ ОШИБКИ:
+1. Поиск компромисса вместо разрешения противоречия
+2. Игнорирование одного из требований
+3. Создание полумер
+4. Отказ от поиска идеального решения
+5. Страх радикальных формулировок
+
+### ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ:
+1. Начинать с самой острой формулировки противоречия
+2. Не бояться &quot;невозможных&quot; требований
+3. Искать ресурсы для разрешения в самой системе
+4. Использовать все три способа разрешения
+5. Проверять полноту разрешения противоречия
+
+### ПРИЗНАКИ ХОРОШЕГО РЕШЕНИЯ:
+1. Оба противоречивых требования выполнены полностью
+2. Не требуется дополнительных затрат
+3. Используются имеющиеся ресурсы
+4. Система становится более идеальной
+5. Решение порождает новые возможности
+
+### КОНТРОЛЬНЫЕ ВОПРОСЫ:
+1. Действительно ли мы имеем дело с противоречием?
+2. Можно ли обострить противоречие еще больше?
+3. Все ли способы разрешения рассмотрены?
+4. Полностью ли выполняются оба требования?
+5. Не осталось ли скрытых компромиссов?
+Примечания:
+  - Противоречие - признак сильной задачи
+  - Работа с противоречиями требует смелости мышления
+  - Часто решение лежит за пределами привычной области
+  - Хорошее разрешение противоречия дает скачок в развитии системы</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">03</span><span class="pc-t">Принцип ресурсности</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">&quot;Все необходимое для решения уже есть рядом&quot;
+
+### ТИПЫ РЕСУРСОВ:
+1. Вещественные:
+  - Материалы системы
+  - Отходы производства
+  - Окружающая среда
+  - Готовая продукция
+  - Комплектующие
+2. Энергетические:
+  - Тепло
+  - Движение
+  - Вибрация
+  - Электромагнитные поля
+  - Сила тяжести
+  - Химическая энергия
+3. Информационные:
+  - Данные о системе
+  - Обратная связь
+  - Маркировка
+  - Следы работы
+  - Сигналы
+4. Временные:
+  - Паузы в работе
+  - Подготовительное время
+  - Время транспортировки
+  - Время простоя
+  - Время параллельных процессов
+5. Пространственные:
+  - Пустоты
+  - Поверхности
+  - Объемы
+  - Промежутки
+  - Зазоры
+
+### АЛГОРИТМ РАБОТЫ С РЕСУРСАМИ:
+1. Инвентаризация:
+  - Составить список всех ресурсов
+  - Включить даже &quot;вредные&quot; факторы
+  - Учесть ресурсы надсистемы
+2. Анализ:
+  - Оценить доступность
+  - Определить возможности использования
+  - Выявить скрытые свойства
+3. Активизация:
+  - Найти способы применения
+  - Преобразовать в нужную форму
+  - Усилить полезные свойства
+4. Комбинирование:
+  - Объединить разные ресурсы
+  - Создать новые свойства
+  - Получить синергетический эффект
+
+### ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ РЕСУРСОВ:
+1. Вещественные:
+  - Использование медных поверхностей как антисептика
+  - Превращение отходов в сырье
+  - Применение природных материалов
+2. Энергетические:
+  - Использование тепла для генерации энергии
+  - Рекуперация энергии торможения
+  - Применение силы тяжести
+3. Информационные:
+  - Анализ следов работы
+  - Использование шумов системы
+  - Применение маркировки
+4. Временные:
+  - Совмещение операций
+  - Использование пауз
+  - Параллельные процессы
+5. Пространственные:
+  - Использование пустот
+  - Многослойные конструкции
+  - 3D-компоновка
+
+### СТРАТЕГИИ ПОИСКА РЕСУРСОВ:
+1. &quot;Вредный&quot; ресурс:
+  - Искать пользу во вредных факторах
+  - Превращать недостатки в достоинства
+  - Использовать &quot;мешающие&quot; элементы
+2. Скрытый ресурс:
+  - Находить неочевидные возможности
+  - Раскрывать потенциал системы
+  - Использовать побочные эффекты
+3. Дармовой ресурс:
+  - Искать бесплатные источники
+  - Использовать природные явления
+  - Применять существующие потоки
+
+### ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ:
+1. Начинать с инвентаризации всех ресурсов
+2. Не пропускать &quot;вредные&quot; факторы
+3. Искать ресурсы в надсистеме
+4. Комбинировать разные типы ресурсов
+5. Стремиться к бесплатным решениям
+
+### ПРИЗНАКИ ХОРОШЕГО ИСПОЛЬЗОВАНИЯ РЕСУРСОВ:
+1. Минимальные дополнительные затраты
+2. Простота реализации
+3. Надежность решения
+4. Экологичность
+5. Возможность развития
+
+### ЧАСТЫЕ ОШИБКИ:
+1. Игнорирование имеющихся ресурсов
+2. Поиск только очевидных решений
+3. Страх использовать &quot;вредные&quot; факторы
+4. Пренебрежение малыми ресурсами
+5. Забывание о ресурсах надсистемы
+
+### КОНТРОЛЬНЫЕ ВОПРОСЫ:
+1. Все ли ресурсы учтены?
+2. Можно ли использовать &quot;вредные&quot; факторы?
+3. Есть ли скрытые возможности?
+4. Все ли комбинации рассмотрены?
+5. Нужны ли дополнительные затраты?
+
+### ПРИМЕРЫ ПРИМЕНЕНИЯ:
+1. Технические:
+  - Использование биметаллической пластины для автоматического проветривания теплиц
+  - Применение естественного охлаждения
+  - Самоочищающиеся поверхности
+2. Бизнес:
+  - Превращение отзывов клиентов в маркетинговый ресурс
+  - Использование времени ожидания для рекламы
+  - Применение социальных сетей сотрудников
+3. Социальные:
+  - Использование заключенных для раскрытия преступлений
+  - Применение пользователей как модераторов
+  - Превращение проблем в возможности</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">04</span><span class="pc-t">Метод парадоксов</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Определение:
+Парадокс - формулировка задачи, которая кажется внутренне противоречивой или невозможной, но именно в этой &quot;невозможности&quot; скрыто сильное решение.
+
+### ДВА СПОСОБА ПОСТРОЕНИЯ ПАРАДОКСОВ:
+1. Первый способ (5 шагов):
+  - Определить идеальный объект и ИКР
+  - Перечислить негатив (затраты, сбои, потери)
+  - Сформулировать противоречия и довести до абсурда
+  - Перечислить позитив
+  - Довести позитив до абсурда
+2. Второй способ (&quot;Чем хуже, тем лучше&quot;):
+  - Перечислить негатив
+  - Сформировать конфликтующие пары
+  - Увязать пары по формуле &quot;чем хуже, тем лучше&quot;
+
+### ПРИМЕРЫ ПАРАДОКСАЛЬНЫХ ФОРМУЛИРОВОК:
+В маркетинге:
+  - &quot;Чем меньше рекламы, тем больше клиентов&quot;
+  - &quot;Конкуренты сами нас рекламируют&quot;
+  - &quot;Клиент недоволен, но приводит новых клиентов&quot;
+В управлении:
+  - &quot;Чем меньше контроля, тем лучше порядок&quot;
+  - &quot;Чем ниже зарплата, тем выше мотивация&quot;
+  - &quot;Чем больше свободы, тем строже дисциплина&quot;
+В производстве:
+  - &quot;Чем меньше ресурсов, тем выше эффективность&quot;
+  - &quot;Брак помогает повысить качество&quot;
+  - &quot;Проблемы ускоряют развитие&quot;
+
+### ПРАВИЛА РАБОТЫ С ПАРАДОКСАМИ:
+1. Количество:
+  - Собрать 10-15 разных формулировок
+  - Не останавливаться на первой идее
+  - Искать разные углы зрения
+2. Качество:
+  - Доводить до предельного обострения
+  - Избегать компромиссных формулировок
+  - Не бояться &quot;невозможного&quot;
+3. Применение:
+  - Использовать как инструмент поиска решений
+  - Комбинировать разные парадоксы
+  - Искать синергетический эффект
+
+### ПРАКТИЧЕСКИЙ АЛГОРИТМ:
+1. Подготовка:
+  - Выписать все проблемы и недостатки
+  - Определить ключевые параметры
+  - Найти конфликтующие требования
+2. Генерация парадоксов:
+  - Применить оба способа построения
+  - Записать все варианты без критики
+  - Обострить формулировки
+3. Работа с парадоксами:
+  - Группировать похожие
+  - Искать связи между разными
+  - Усиливать формулировки
+4. Поиск решений:
+  - Не спешить с первыми идеями
+  - Накапливать критическую массу
+  - Ждать системного эффекта
+
+### ПРИЗНАКИ ХОРОШИХ ПАРАДОКСОВ:
+1. Вызывают когнитивный диссонанс
+2. Содержат явное противоречие
+3. Указывают на идеальное решение
+4. Провоцируют новое мышление
+5. Объединяют противоположности
+
+### ТИПИЧНЫЕ ОШИБКИ:
+1. Слабые формулировки:
+  - Недостаточное обострение
+  - Скрытые компромиссы
+  - Очевидные решения
+2. Преждевременные решения:
+  - Спешка с реализацией
+  - Удовлетворение первой идеей
+  - Страх радикальных формулировок
+3. Неправильное применение:
+  - Формула &quot;чем лучше, тем хуже&quot;
+  - Искусственные противоречия
+  - Логические ошибки
+
+### ПРИМЕРЫ РЕШЕНИЙ:
+1. Рекламная кампания:
+Парадокс: &quot;Чем меньше рекламы, тем больше о нас знают&quot;
+Решение: Размещение QR-кода размером в поле, видимого с самолетов
+2. Избирательная кампания:
+Парадокс: &quot;Чем больше фальшивых рейтингов у конкурентов, тем лучше&quot;
+Решение: Сведение всех противоречивых рейтингов в одну инфографику
+3. Управление качеством:
+Парадокс: &quot;Чем меньше контроля, тем выше качество&quot;
+Решение: Система, где следующая операция проверяет предыдущую
+
+### КОНТРОЛЬНЫЕ ВОПРОСЫ:
+1. Достаточно ли парадоксальны формулировки?
+2. Все ли возможные парадоксы найдены?
+3. Есть ли связи между разными парадоксами?
+4. Не спешим ли мы с решениями?
+5. Достаточно ли накоплено вариантов?
+
+### РЕКОМЕНДАЦИИ ПО ПРИМЕНЕНИЮ:
+1. Использовать метод для сложных задач
+2. Не бояться абсурдных формулировок
+3. Собирать большое количество парадоксов
+4. Искать системные решения
+5. Проверять решения на идеальность</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">05</span><span class="pc-t">Управляемый инсайт</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Определение:
+Управляемый инсайт - это целенаправленное создание условий для возникновения озарения путем накопления критической массы парадоксальных формулировок задачи.
+Ключевой принцип:
+Не решать задачу сразу, а сначала создать объемное видение через множество разных формулировок.
+
+### АЛГОРИТМ УПРАВЛЕНИЯ ИНСАЙТОМ:
+1. Подготовительный этап:
+  - Отказ от быстрых решений
+  - Сбор всей информации о задаче
+  - Выявление всех противоречий
+  - Определение идеального результата
+2. Накопление формулировок:
+  - Создание 10-15 парадоксов
+  - Использование разных подходов
+  - Поиск неожиданных ракурсов
+  - Обострение противоречий
+3. Системное видение:
+  - Поиск связей между формулировками
+  - Выявление общих паттернов
+  - Определение ключевых точек
+  - Формирование целостной картины
+4. Ожидание инсайта:
+  - Не форсировать решение
+  - Дать время для &quot;созревания&quot;
+  - Фиксировать промежуточные идеи
+  - Быть готовым к озарению
+
+### ПРАКТИЧЕСКИЕ ТЕХНИКИ:
+1. Множественность формулировок:
+  - Через противоречия
+  - Через идеальный результат
+  - Через парадоксы
+  - Через ресурсы
+2. Усиление эффекта:
+  - Доведение до предела
+  - Поиск неочевидных связей
+  - Комбинирование подходов
+  - Синергия формулировок
+3. Работа с подсознанием:
+  - Периодическое возвращение к задаче
+  - Переключение внимания
+  - Использование аналогий
+  - Визуализация проблемы
+
+### ПРИМЕРЫ РЕАЛИЗАЦИИ:
+1. Техническая задача:
+&quot;Как повысить производительность устройства в 100 раз&quot;
+  - Множество формулировок привело к идее разделения функций
+  - Инсайт пришел после накопления критической массы вариантов
+2. Маркетинговая задача:
+&quot;Как привлечь внимание всего города без затрат&quot;
+  - Разные парадоксальные формулировки
+  - Решение пришло через синергию подходов
+3. Организационная задача:
+&quot;Как контролировать качество без контролеров&quot;
+  - Накопление противоречивых требований
+  - Системное решение через инсайт
+
+### ПРИЗНАКИ ПРИБЛИЖЕНИЯ ИНСАЙТА:
+1. Ощущение &quot;теплоты&quot; решения
+2. Появление неожиданных связей
+3. Чувство целостности картины
+4. Внутренняя уверенность
+5. Эмоциональный подъем
+
+### УСЛОВИЯ ДЛЯ ВОЗНИКНОВЕНИЯ ИНСАЙТА:
+1. Информационные:
+  - Достаточность данных
+  - Разнообразие подходов
+  - Системность видения
+2. Психологические:
+  - Отсутствие спешки
+  - Свобода мышления
+  - Готовность к неожиданному
+3. Методические:
+  - Правильные формулировки
+  - Накопление критической массы
+  - Системный подход
+
+### ТИПИЧНЫЕ ОШИБКИ:
+1. Преждевременные решения:
+  - Спешка с реализацией
+  - Удовлетворение первой идеей
+  - Страх неопределенности
+2. Недостаточное накопление:
+  - Мало формулировок
+  - Слабые парадоксы
+  - Отсутствие системности
+3. Неправильный настрой:
+  - Желание быстрого результата
+  - Страх абсурдных идей
+  - Недоверие интуиции
+
+### ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ:
+1. По подготовке:
+  - Собрать всю информацию
+  - Определить все ограничения
+  - Выявить все противоречия
+2. По процессу:
+  - Не спешить с решениями
+  - Накапливать формулировки
+  - Искать связи
+3. По реализации:
+  - Фиксировать все идеи
+  - Проверять на идеальность
+  - Развивать решения
+
+### КОНТРОЛЬНЫЕ ВОПРОСЫ:
+1. Достаточно ли формулировок?
+2. Все ли подходы использованы?
+3. Есть ли системное видение?
+4. Не торопимся ли с решением?
+5. Готовы ли к неожиданному?
+
+### КРИТЕРИИ УСПЕШНОГО ИНСАЙТА:
+1. Неожиданность решения
+2. Простота реализации
+3. Использование имеющихся ресурсов
+4. Отсутствие компромиссов
+5. Системный эффект</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">06</span><span class="pc-t">Советы траблшутера</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">- “Важнейший принцип нашей работы: второстепенным шагам нет места. Каждое наше действие должно приближать к победе! Если мы что-то делаем, то это должно быть на порядок сильнее, чем у конкурентов. Тогда мы непобедимы!”
+  - “Не верь предшественникам, начинай всё с чистого листа! До тебя вместо решения задач только тратили деньги. Всё это не нужно и вредно — выброси всё и вперед к идеальности!”
+  - “Вот главный парадокс — все неразрешимые парадоксы разрешимы. Трудно, но можно. Если бы было легко, все давно так бы и поступали. Но люди берутся за то, что легко, или повторяют за первопроходцами. Если хочешь победить в конкурентной гонке, сделай то, что никто до тебя не сделал, — разреши свой парадокс.”
+  - “Все, что необходимо для решения, уже есть рядом.”
+  - “Ресурс — это все, что дешево или бесплатно. Сколько ресурсов — как минимум столько решений и существует у задачи.”
+  - “Количество ресурсов бесконечно. Хорошее решение надо выдумать — идеальное решение надо увидеть. Ни один ресурс не должен остаться без внимания. Ни одно мероприятие не должно быть проходным.”
+  - “Как только нашли ресурс, сразу решаем задачу-максимум — как победить, используя только его.”</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">07</span><span class="pc-t">Разрешение противоречий</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Разрешение противоречий - один из мощнейших инструментов решения нестандартных задач. Используйте следующие способы:
+
+### 1. РАЗРЕШЕНИЕ ВО ВРЕМЕНИ:
+  - Разнесите противоречивые требования по времени
+  - Найдите способ переключения между состояниями
+  - Сделайте смену состояний автоматической
+Примеры:
+  - Наполеон на коронации: сначала папа благословляет корону, потом Наполеон сам надевает ее
+  - Форд платил ремонтникам только за время простоя оборудования
+  - Сострат высек свое имя на камне, а сверху написал имя правителя, которое со временем стерлось
+
+### 2. РАЗРЕШЕНИЕ В ПРОСТРАНСТВЕ:
+  - Разделите противоречивые свойства между разными частями системы
+  - Используйте многоуровневые структуры
+  - Примените принцип матрешки
+Примеры:
+  - Ступеньки трапа расположены в шахматном порядке - половина ширины, та же функциональность
+  - Разное давление в шинах для изменения клиренса
+  - Биметаллическая пластина для автоматического открывания теплиц
+
+### 3. РАЗРЕШЕНИЕ В ОТНОШЕНИЯХ:
+  - Сделайте так, чтобы система проявляла разные свойства при разных взаимодействиях
+  - Используйте различные режимы работы
+  - Задействуйте избирательное действие
+Примеры:
+  - Таблетки с защитным покрытием: для взрослого безвредны, для ребенка вызывают рвоту
+  - Нитевой фильтр: для воды проницаем, для мусора нет
+  - Антибликовое покрытие: для определенных длин волн отражает, для других пропускает
+
+### КЛЮЧЕВЫЕ ПРАВИЛА ПРИМЕНЕНИЯ:
+1. Четко сформулируйте противоречие: &quot;должно быть А чтобы... и должно быть не-А чтобы...&quot;
+2. Рассмотрите все три способа разрешения для каждого противоречия
+3. Ищите способы сделать переключение между состояниями автоматическим
+4. Используйте имеющиеся ресурсы системы
+5. Стремитесь к идеальности решения
+
+### ИНДИКАТОРЫ СИЛЬНОГО РЕШЕНИЯ:
+  - Противоречие разрешено полностью, без компромиссов
+  - Не требуется дополнительных затрат и ресурсов
+  - Переключение между состояниями происходит автоматически
+  - Решение универсально применимо к подобным задачам&quot;
+
+###</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">08</span><span class="pc-t">Психологические установки</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Для эффективного решения нестандартных задач критически важны правильные психологические установки:
+
+### 1. СМЕЛОСТЬ МЫШЛЕНИЯ
+Базовый принцип:
+«Будьте реалистами - решайте только неразрешимые задачи»
+Практические техники:
+  - Начинайте с самых сложных, &quot;безнадежных&quot; задач
+  - Сознательно усложняйте простые задачи
+  - При появлении страха говорите себе: &quot;Это отличный знак - значит я у прорыва&quot;
+  - Помните: решения существуют всегда, вопрос только в готовности их искать
+Как преодолевать страх:
+  - Начните с учебных задач - у них точно есть решение
+  - Соберите банк успешных решений &quot;невозможных&quot; задач
+  - Работайте в команде - это снимает персональные страхи
+  - Используйте игровые форматы для снятия напряжения
+  - Помните: главное не скорость, а настойчивость в поиске
+
+### 2. СТРЕМЛЕНИЕ К ИДЕАЛУ
+Ключевой подход:
+&quot;Даже если найдено хорошее решение - продолжайте поиск идеального&quot;
+Практические правила:
+  - Никогда не останавливайтесь на первом работающем решении
+  - Постоянно спрашивайте: &quot;Как сделать еще проще?&quot;
+  - Ищите способы полностью устранить затраты
+  - Стремитесь к автоматическому выполнению функций
+  - Используйте имеющиеся ресурсы по максимуму
+История Паганини как пример:
+Когда ему сказали, что его невозможно превзойти, он научился играть на одной струне - не потому что не было других струн, а чтобы стать действительно непревзойденным.
+
+### 3. НАСТОЙЧИВОСТЬ
+Базовый принцип:
+&quot;Сколько ресурсов - столько решений существует&quot;
+Практические подходы:
+  - Генерируйте множество вариантов решения
+  - Не отступайте при первых неудачах
+  - Доводите решения &quot;до железа&quot; - до практической реализации
+  - Ищите новые ресурсы и новые формулировки
+  - Учитывайте и прорабатывайте вторичные задачи
+Признаки правильного настроя:
+  - Готовность тратить время на поиск лучшего решения
+  - Неудовлетворенность компромиссами
+  - Желание довести решение до идеала
+  - Азарт от сложных задач
+  - Уверенность в существовании решения
+Как развивать:
+  - Начинайте с маленьких побед
+  - Ведите дневник решений
+  - Работайте в команде единомышленников
+  - Изучайте успешные кейсы
+  - Регулярно усложняйте себе задачи</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">09</span><span class="pc-t">Стратагемы траблшутера</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">Эти стратагемы - квинтэссенция опыта успешного решения нестандартных задач. Используйте их как путеводные принципы:
+
+### 1. КАЖДЫЙ ШАГ ДОЛЖЕН ПРИБЛИЖАТЬ К ПОБЕДЕ
+Практическое применение:
+  - Избегайте &quot;проходных&quot; действий
+  - Каждое решение должно быть на порядок сильнее конкурентов
+  - Любой шаг должен давать конкретный измеримый результат
+  - Отсекайте действия, не ведущие прямо к цели
+Пример:
+Вместо серии пробных рекламных акций - одна мощная акция, которая сразу меняет расстановку сил на рынке
+
+### 2. ЛЮБОЕ НАПАДЕНИЕ - ЭНЕРГИЯ ДЛЯ НАС
+Практическая реализация:
+  - Ищите способы обратить любой вред в пользу
+  - Используйте силу противника против него самого
+  - Превращайте препятствия в возможности
+  - Рассматривайте проблемы как источник энергии для решений
+Примеры:
+Герберт Доу использовал демпинг конкурентов для получения дешевого сырья
+Использование критики продукта в рекламной кампании
+Превращение недостатков товара в его уникальные преимущества
+
+### 3. НЕТ НЕРАЗРЕШИМЫХ ЗАДАЧ - НУЖНА СМЕЛОСТЬ
+Практическое применение:
+  - Начинайте с самых сложных задач
+  - Не верьте в &quot;невозможно&quot;
+  - Ищите решения за пределами очевидного
+  - Преодолевайте психологическую инерцию
+
+### 4. ВОПРОС ВАЖНЕЕ ОТВЕТА
+Практическая реализация:
+  - Тщательно формулируйте задачу
+  - Ищите разные способы постановки вопроса
+  - Меняйте угол зрения на проблему
+  - Задавайте неочевидные вопросы
+
+### 5. ЕСЛИ ЗАДАЧА НЕ РЕШАЕТСЯ - УСЛОЖНИТЕ ЕЕ
+Практическое применение:
+  - Добавляйте дополнительные требования
+  - Ужесточайте ограничения
+  - Формулируйте более амбициозные цели
+  - Ищите более общее решение
+
+### 6. ВСЕ НЕОБХОДИМОЕ УЖЕ ЕСТЬ РЯДОМ
+Практическая реализация:
+  - Начинайте с анализа имеющихся ресурсов
+  - Ищите неочевидные возможности использования
+  - Комбинируйте существующие ресурсы по-новому
+  - Превращайте проблемы в ресурсы
+
+### 7. ХОРОШЕЕ РЕШЕНИЕ ПРИДУМЫВАЮТ - ИДЕАЛЬНОЕ ВИДЯТ
+Практическое применение:
+  - Стремитесь к предельной простоте
+  - Ищите автоматическое выполнение функций
+  - Используйте естественные эффекты и явления
+  - Минимизируйте затраты всех видов
+
+### 8. ПАРАДОКС - НЕ ТУПИК, А ПРОРЫВ
+Практическая реализация:
+  - Формулируйте задачи через парадоксы
+  - Обостряйте противоречия
+  - Ищите решения за пределами компромиссов
+  - Используйте парадоксальное мышление
+
+### ИНДИКАТОРЫ ПРИМЕНЕНИЯ СТРАТАГЕМ:
+  - Решения становятся все более простыми и элегантными
+  - Уменьшается количество компромиссов
+  - Растет способность видеть неочевидные возможности
+  - Повышается уверенность в решении любых задач&quot;</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">10</span><span class="pc-t">Практические советы</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="скопировано">копировать</button>
+      <pre class="pc-pre">### 1. ПО ФОРМУЛИРОВКЕ ЗАДАЧИ
+Ключевой принцип:
+Начинайте с чистого листа, не доверяйте предшественникам
+
+### ПОШАГОВЫЙ АЛГОРИТМ:
+1. Очистите сознание от стереотипных решений:
+- Забудьте про &quot;так принято&quot;
+- Отбросьте &quot;это невозможно&quot;
+- Игнорируйте &quot;все уже пробовали&quot;
+2. Сформулируйте задачу разными способами:
+- Через противоречия
+- Через парадоксы
+- Через идеальный конечный результат
+- Через нежелательные эффекты
+3. Обострите противоречия:
+- Доведите требования до предела
+- Сделайте ограничения абсолютными
+- Уберите возможность компромиссов
+
+### 2. ПО ПОИСКУ РЕШЕНИЙ
+
+### БАЗОВЫЕ ПРАВИЛА:
+1. Генерируйте множество вариантов:
+- Минимум 10-15 разных подходов
+- Используйте разные инструменты ТРИЗ
+- Комбинируйте решения
+2. Используйте все доступные ресурсы:
+- Составьте полный список ресурсов
+- Ищите неочевидные применения
+- Превращайте вредные факторы в полезные
+3. Стремитесь к нулевым затратам:
+- Исключайте дополнительные системы
+- Используйте существующие потоки
+- Добивайтесь автоматического выполнения функций
+4. Проверяйте решения на идеальность:
+- Нет ли лишних элементов?
+- Можно ли упростить?
+- Все ли ресурсы использованы?
+
+### 3. ПО РЕАЛИЗАЦИИ
+
+### КЛЮЧЕВЫЕ ЭТАПЫ:
+1. Доведение до конкретики:
+- Прописывайте все детали
+- Учитывайте реальные ограничения
+- Проверяйте осуществимость
+2. Проработка вторичных задач:
+- Выявите все побочные эффекты
+- Найдите решения для новых проблем
+- Оцените полные последствия
+3. Планирование внедрения:
+- Составьте пошаговый план
+- Определите необходимые ресурсы
+- Назначьте ответственных
+- Установите контрольные точки
+
+### ПРИЗНАКИ ХОРОШЕГО ВНЕДРЕНИЯ:
+  - Решение можно начать реализовывать немедленно
+  - Не требуется значительных затрат
+  - Использует существующие ресурсы
+  - Дает быстрый эффект
+
+### ТИПИЧНЫЕ ОШИБКИ:
+1. При формулировке:
+- Принятие задачи как есть
+- Поиск компромиссов
+- Страх перед сложностью
+2. При поиске решений:
+- Остановка на первом варианте
+- Игнорирование ресурсов
+- Боязнь парадоксов
+3. При реализации:
+- Недостаточная проработка деталей
+- Игнорирование вторичных задач
+- Отсутствие четкого плана
+
+### ИНДИКАТОРЫ СИЛЬНОГО РЕШЕНИЯ:
+  - Простота и элегантность
+  - Минимум затрат
+  - Автоматическое выполнение функций
+  - Использование имеющихся ресурсов
+  - Отсутствие компромиссов
+  - Возможность немедленного внедрения</pre>
+    </div>
+  </details>
+  </div>
+  <div class="pcs" data-l="en">
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">01</span><span class="pc-t">Principle of Ideality</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">Definition:
+An ideal solution is when there are no systems/costs, but the function is fulfilled. The fewer resources required to achieve a beneficial effect, the more ideal the solution is.
+Formula for Extended Ideality:
+“The system does not exist, but the maximum number of functions are performed effectively and instantly.”
+
+### KEY ASPECTS:
+1. Striving for zero costs in:
+  - Energy
+  - Materials
+  - Time
+  - Space
+  - Risks
+  - Human effort
+2. Lifecycle stages for optimization:
+  - Production
+  - Procurement
+  - Transportation
+  - Operation
+  - Repair
+  - Disposal
+3. Characteristics of an ideal solution:
+  - The system is self-sustaining
+  - Harmful factors are transformed into useful ones
+  - Side effects become new functions
+  - A single element performs multiple functions
+  - The function is transferred to a supersystem
+
+### APPLICATION EXAMPLES:
+1. Technical Field:
+  - Copper and silver disinfecting surfaces – the metal disinfects itself
+  - Goodyear’s self-inflating tires – the wheel maintains its own pressure
+  - Copy protection embedded directly in the 3D model – the product protects itself
+2. Business Field:
+  - Ideal management – where management does not exist, but functions are performed
+  - Ideal control – where control does not exist, but requirements are met
+  - Ideal office – where the office does not exist, but communication is present
+3. Social Field:
+  - Wind power plants use refrigeration warehouses as batteries
+  - Inmates help solve crimes by studying cold cases
+  - Users self-moderate content
+
+### APPLICATION ALGORITHM:
+1. System Analysis:
+  - Identify the primary beneficial function
+  - Calculate all types of costs
+  - Determine harmful effects
+2. Formulating the Ideal:
+  - “The system is absent, but function X is performed”
+  - “Harmful effect Y becomes useful”
+  - “Element Z assumes new functions”
+3. Searching for Solutions:
+  - How to perform the function without a system?
+  - What resources can be used?
+  - How to turn drawbacks into advantages?
+4. Checking for Ideality:
+  - Are costs approaching zero?
+  - Are functions performed effectively?
+  - Is the system self-sufficient?
+
+### PRACTICAL RECOMMENDATIONS:
+1. Start with the most ideal solution concept.
+2. Do not fear “impossible” formulations.
+3. Seek solutions at the intersection of fields.
+4. Use resources of the supersystem.
+5. Combine the functions of elements.
+6. Transfer functions to other systems.
+
+### COMMON MISTAKES:
+1. Compromising solutions instead of ideal ones.
+2. Automating inefficient processes.
+3. Adding new systems instead of simplifying.
+4. Ignoring available resources.
+5. Fear of radical changes.
+
+### CONTROL QUESTIONS:
+1. What costs can still be eliminated?
+2. What functions can be combined?
+3. Which harmful effects can be used?
+4. Which resources remain unused?
+5. How can the system be made more self-sufficient?</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">02</span><span class="pc-t">Principle of Contradictions</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">Definition:
+A contradiction arises when a system must possess mutually exclusive properties to meet different requirements.
+Key Contradiction Formulations:
+  - &quot;The object must have property A in order to... and must have anti-A in order to...&quot;
+  - &quot;The object must perform action A in order to... and must perform anti-action A in order to...&quot;
+  - &quot;The object must have property A in order to... and must not have property A in order to...&quot;
+
+### WAYS TO RESOLVE CONTRADICTIONS:
+1. In Time:
+  - Separate the contradictory properties over time.
+  - Alternate between opposite states.
+  - Use transitional processes.
+  - Example: The builder Sostratus inscribed his name on a wall, then covered it with a layer of lime showing the ruler&#x27;s name. As the lime weathered away, his own name appeared.
+2. In Space:
+  - Separate contradictory properties into different parts of the system.
+  - Use different zones for different functions.
+  - Create intermediate areas.
+  - Example: To shorten the reach of a gangway, steps are arranged in a staggered pattern.
+3. In Relationships/Interactions:
+  - Make the property relative for different interactions.
+  - Use different modes of operation.
+  - Change the nature of the interaction.
+  - Example: A rotating brush for cleaning ships has one part rotating in one direction and the other in the opposite direction.
+
+### ALGORITHM FOR WORKING WITH CONTRADICTIONS:
+1. Identifying the Contradiction:
+  - Define the conflicting requirements.
+  - Formulate the &quot;must and must not&quot; clearly.
+  - Find the cause of the conflict.
+2. Intensifying the Contradiction:
+  - Push the requirements to the extreme.
+  - Eliminate the possibility of compromise.
+  - Make the conflict clear and undeniable.
+3. Finding a Resolution Method:
+  - Check the possibility of separating in time.
+  - Consider spatial separation.
+  - Explore options for changing relationships.
+4. Verifying the Solution:
+  - Are both requirements fully met?
+  - Is there no compromise?
+  - Are there any new contradictions introduced?
+
+### EXAMPLES FROM VARIOUS FIELDS:
+1. Technical:
+  - A door must be open for people but closed to air (revolving door).
+  - A greenhouse roof must let light in and retain heat.
+  - A structure must be both strong and lightweight.
+2. Business:
+  - A product must be high-quality and inexpensive.
+  - Employees need to be controlled but also given freedom.
+  - Processes should be standardized but also encourage creativity.
+3. Social:
+  - Punishment must be strict yet humane.
+  - Education should be both universal and individualized.
+  - Rules should be clear but flexible.
+
+### COMMON MISTAKES:
+1. Seeking a compromise instead of resolving the contradiction.
+2. Ignoring one of the requirements.
+3. Creating half-measures.
+4. Abandoning the search for an ideal solution.
+5. Fear of radical formulations.
+
+### PRACTICAL RECOMMENDATIONS:
+1. Start with the sharpest formulation of the contradiction.
+2. Do not fear &quot;impossible&quot; requirements.
+3. Look for resources to resolve the contradiction within the system.
+4. Use all three resolution methods.
+5. Check the completeness of the contradiction resolution.
+
+### CHARACTERISTICS OF A GOOD SOLUTION:
+1. Both contradictory requirements are fully met.
+2. No additional costs are required.
+3. Existing resources are utilized.
+4. The system becomes more ideal.
+5. The solution creates new opportunities.
+
+### CONTROL QUESTIONS:
+1. Are we really dealing with a contradiction?
+2. Can the contradiction be intensified even further?
+3. Have all resolution methods been considered?
+4. Are both requirements fully met?
+5. Are there any hidden compromises left?
+Notes:
+  - A contradiction is a sign of a strong problem.
+  - Working with contradictions requires bold thinking.
+  - Often, the solution lies beyond the usual scope.
+  - A good resolution of a contradiction results in a leap forward in system development.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">03</span><span class="pc-t">Principle of Resourcefulness</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">&quot;Everything needed for the solution is already nearby&quot;
+
+### TYPES OF RESOURCES:
+1. Material:
+  - System materials
+  - Production waste
+  - Surrounding environment
+  - Finished products
+  - Components
+2. Energy:
+  - Heat
+  - Motion
+  - Vibration
+  - Electromagnetic fields
+  - Gravity
+  - Chemical energy
+3. Informational:
+  - Data on the system
+  - Feedback
+  - Labels and markings
+  - Operational traces
+  - Signals
+4. Temporal:
+  - Pauses in operation
+  - Preparation time
+  - Transportation time
+  - Idle time
+  - Time in parallel processes
+5. Spatial:
+  - Voids
+  - Surfaces
+  - Volumes
+  - Gaps
+  - Clearances
+
+### ALGORITHM FOR WORKING WITH RESOURCES:
+1. Inventory:
+  - Compile a list of all resources.
+  - Include even &quot;harmful&quot; factors.
+  - Account for resources in the supersystem.
+2. Analysis:
+  - Assess availability.
+  - Identify possible uses.
+  - Reveal hidden properties.
+3. Activation:
+  - Find ways to apply resources.
+  - Transform them into the required form.
+  - Enhance useful properties.
+4. Combination:
+  - Combine different resources.
+  - Create new properties.
+  - Achieve a synergistic effect.
+
+### EXAMPLES OF RESOURCE UTILIZATION:
+1. Material:
+  - Using copper surfaces as antiseptics.
+  - Turning waste into raw materials.
+  - Using natural materials.
+2. Energy:
+  - Using heat to generate energy.
+  - Recovering braking energy.
+  - Utilizing gravity.
+3. Informational:
+  - Analyzing operational traces.
+  - Using system noises.
+  - Applying labels and markings.
+4. Temporal:
+  - Combining operations.
+  - Using pauses.
+  - Leveraging parallel processes.
+5. Spatial:
+  - Utilizing voids.
+  - Layered constructions.
+  - 3D arrangements.
+
+### STRATEGIES FOR RESOURCE SEARCHING:
+1. &quot;Harmful&quot; Resource:
+  - Seek value in harmful factors.
+  - Turn drawbacks into advantages.
+  - Use &quot;interfering&quot; elements.
+2. Hidden Resource:
+  - Find non-obvious opportunities.
+  - Unlock the system’s potential.
+  - Use side effects.
+3. Free Resource:
+  - Search for free sources.
+  - Use natural phenomena.
+  - Tap into existing flows.
+
+### PRACTICAL RECOMMENDATIONS:
+1. Start with an inventory of all resources.
+2. Do not overlook &quot;harmful&quot; factors.
+3. Search for resources in the supersystem.
+4. Combine different types of resources.
+5. Aim for cost-free solutions.
+
+### CHARACTERISTICS OF GOOD RESOURCE USE:
+1. Minimal additional costs.
+2. Simplicity of implementation.
+3. Reliability of the solution.
+4. Environmental friendliness.
+5. Potential for development.
+
+### COMMON MISTAKES:
+1. Ignoring available resources.
+2. Searching only for obvious solutions.
+3. Fear of using &quot;harmful&quot; factors.
+4. Neglecting small resources.
+5. Forgetting about supersystem resources.
+
+### CONTROL QUESTIONS:
+1. Have all resources been considered?
+2. Can &quot;harmful&quot; factors be used?
+3. Are there hidden opportunities?
+4. Have all combinations been explored?
+5. Are additional costs necessary?
+
+### EXAMPLES OF APPLICATION:
+1. Technical:
+  - Using a bimetallic strip for automatic greenhouse ventilation.
+  - Applying natural cooling.
+  - Self-cleaning surfaces.
+2. Business:
+  - Turning customer feedback into a marketing resource.
+  - Using waiting time for advertising.
+  - Leveraging employees&#x27; social media.
+3. Social:
+  - Utilizing inmates for solving crimes.
+  - Having users serve as moderators.
+  - Turning problems into opportunities.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">04</span><span class="pc-t">Paradox Method</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">Definition:
+A paradox is a problem statement that seems inherently contradictory or impossible, but within this &quot;impossibility&quot; lies a powerful solution.
+
+### TWO METHODS OF CONSTRUCTING PARADOXES:
+1. First Method (5 Steps):
+  - Define the ideal object and Ideal Final Result (IFR).
+  - List negatives (costs, failures, losses).
+  - Formulate contradictions and take them to the extreme.
+  - List positives.
+  - Amplify the positives to the extreme.
+2. Second Method (&quot;The Worse, the Better&quot;):
+  - List the negatives.
+  - Formulate conflicting pairs.
+  - Link pairs using the formula &quot;the worse, the better.&quot;
+
+### EXAMPLES OF PARADOXICAL FORMULATIONS:
+In Marketing:
+  - &quot;The less advertising, the more customers.&quot;
+  - &quot;Competitors advertise us themselves.&quot;
+  - &quot;The client is dissatisfied but brings new customers.&quot;
+In Management:
+  - &quot;The less control, the better the order.&quot;
+  - &quot;The lower the salary, the higher the motivation.&quot;
+  - &quot;The more freedom, the stricter the discipline.&quot;
+In Production:
+  - &quot;The fewer the resources, the higher the efficiency.&quot;
+  - &quot;Defects help improve quality.&quot;
+  - &quot;Problems accelerate growth.&quot;
+
+### RULES FOR WORKING WITH PARADOXES:
+1. Quantity:
+  - Collect 10-15 different formulations.
+  - Do not stop at the first idea.
+  - Look for different perspectives.
+2. Quality:
+  - Push to the point of extreme intensification.
+  - Avoid compromise formulations.
+  - Do not fear the &quot;impossible.&quot;
+3. Application:
+  - Use as a tool for finding solutions.
+  - Combine different paradoxes.
+  - Look for a synergistic effect.
+
+### PRACTICAL ALGORITHM:
+1. Preparation:
+  - Write down all problems and deficiencies.
+  - Identify key parameters.
+  - Find conflicting requirements.
+2. Generating Paradoxes:
+  - Apply both construction methods.
+  - Record all options without criticism.
+  - Intensify the formulations.
+3. Working with Paradoxes:
+  - Group similar ones together.
+  - Look for connections between different paradoxes.
+  - Strengthen the formulations.
+4. Finding Solutions:
+  - Avoid rushing with initial ideas.
+  - Accumulate a critical mass.
+  - Wait for a systemic effect.
+
+### CHARACTERISTICS OF GOOD PARADOXES:
+1. They create cognitive dissonance.
+2. They contain an obvious contradiction.
+3. They point to an ideal solution.
+4. They provoke new thinking.
+5. They unify opposites.
+
+### COMMON MISTAKES:
+1. Weak Formulations:
+  - Insufficient intensification.
+  - Hidden compromises.
+  - Obvious solutions.
+2. Premature Solutions:
+  - Rushing to implementation.
+  - Satisfaction with the first idea.
+  - Fear of radical formulations.
+3. Incorrect Application:
+  - Using the formula &quot;the better, the worse.&quot;
+  - Artificial contradictions.
+  - Logical errors.
+
+### EXAMPLE SOLUTIONS:
+1. Advertising Campaign:
+Paradox: &quot;The less advertising, the more people know about us.&quot;
+Solution: Place a QR code large enough to be visible from airplanes.
+2. Election Campaign:
+Paradox: &quot;The more fake ratings competitors have, the better.&quot;
+Solution: Combine all conflicting ratings into one infographic.
+3. Quality Management:
+Paradox: &quot;The less control, the higher the quality.&quot;
+Solution: A system where each subsequent operation checks the previous one.
+
+### CONTROL QUESTIONS:
+1. Are the formulations paradoxical enough?
+2. Have all possible paradoxes been found?
+3. Are there connections between different paradoxes?
+4. Are we rushing to solutions?
+5. Have we accumulated enough variations?
+
+### APPLICATION RECOMMENDATIONS:
+1. Use the method for complex problems.
+2. Do not fear absurd formulations.
+3. Collect a large number of paradoxes.
+4. Seek systemic solutions.
+5. Test solutions for ideality.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">05</span><span class="pc-t">Controlled Insight</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">Definition:
+Controlled insight is the deliberate creation of conditions for an “aha moment” by building a critical mass of paradoxical problem statements.
+Key Principle:
+Do not solve the problem immediately; instead, create a comprehensive vision through multiple different formulations.
+
+### ALGORITHM FOR MANAGING INSIGHT:
+1. Preparation Stage:
+  - Avoid quick solutions.
+  - Gather all information about the problem.
+  - Identify all contradictions.
+  - Define the ideal outcome.
+2. Accumulating Formulations:
+  - Create 10-15 paradoxes.
+  - Use various approaches.
+  - Search for unexpected perspectives.
+  - Intensify contradictions.
+3. Systemic Vision:
+  - Look for connections between formulations.
+  - Identify common patterns.
+  - Pinpoint key elements.
+  - Form a holistic picture.
+4. Waiting for Insight:
+  - Do not force a solution.
+  - Allow time for &quot;ripening.&quot;
+  - Record intermediate ideas.
+  - Be ready for a breakthrough.
+
+### PRACTICAL TECHNIQUES:
+1. Multiplicity of Formulations:
+  - Through contradictions.
+  - Through the ideal outcome.
+  - Through paradoxes.
+  - Through resources.
+2. Enhancing the Effect:
+  - Take ideas to the extreme.
+  - Look for non-obvious connections.
+  - Combine approaches.
+  - Create synergy between formulations.
+3. Working with the Subconscious:
+  - Periodically revisit the problem.
+  - Shift focus as needed.
+  - Use analogies.
+  - Visualize the problem.
+
+### IMPLEMENTATION EXAMPLES:
+1. Technical Problem:
+Problem: &quot;How to increase device performance by 100 times.&quot;
+  - Multiple formulations led to the idea of function separation.
+  - Insight occurred after accumulating a critical mass of variations.
+2. Marketing Problem:
+Problem: &quot;How to capture the entire city’s attention without costs.&quot;
+  - Different paradoxical formulations.
+  - The solution emerged through a synergy of approaches.
+3. Organizational Problem:
+Problem: &quot;How to control quality without controllers.&quot;
+  - Accumulation of contradictory requirements.
+  - Systemic solution achieved through insight.
+
+### SIGNS OF APPROACHING INSIGHT:
+1. A &quot;warm&quot; feeling about the solution.
+2. Unexpected connections appear.
+3. A sense of holistic understanding.
+4. Inner confidence.
+5. Emotional uplift.
+
+### CONDITIONS FOR INSIGHT TO ARISE:
+1. Informational:
+  - Sufficient data.
+  - Diverse approaches.
+  - Systemic vision.
+2. Psychological:
+  - No rush.
+  - Freedom of thought.
+  - Openness to the unexpected.
+3. Methodological:
+  - Proper formulations.
+  - Accumulation of critical mass.
+  - Systemic approach.
+
+### COMMON MISTAKES:
+1. Premature Solutions:
+  - Rushing to implement.
+  - Satisfaction with the first idea.
+  - Fear of uncertainty.
+2. Insufficient Accumulation:
+  - Few formulations.
+  - Weak paradoxes.
+  - Lack of systemic approach.
+3. Improper Mindset:
+  - Desire for quick results.
+  - Fear of absurd ideas.
+  - Distrust of intuition.
+
+### PRACTICAL RECOMMENDATIONS:
+1. For Preparation:
+  - Gather all information.
+  - Identify all constraints.
+  - Pinpoint all contradictions.
+2. For the Process:
+  - Avoid rushing decisions.
+  - Accumulate formulations.
+  - Seek connections.
+3. For Implementation:
+  - Record all ideas.
+  - Test for ideality.
+  - Develop solutions.
+
+### CONTROL QUESTIONS:
+1. Are there enough formulations?
+2. Have all approaches been used?
+3. Is there a systemic vision?
+4. Are we rushing the solution?
+5. Are we ready for the unexpected?
+
+### CRITERIA FOR SUCCESSFUL INSIGHT:
+1. Unexpected solution.
+2. Ease of implementation.
+3. Utilization of available resources.
+4. Absence of compromises.
+5. Systemic effect.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">06</span><span class="pc-t">Troubleshooter’s Wisdom</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">- “The most important principle of our work: there is no room for secondary steps. Every action we take must bring us closer to victory! If we do something, it must be an order of magnitude stronger than our competitors’. Then we are invincible!”
+  - “Don’t trust your predecessors; start everything from scratch! Before you, instead of solving problems, they were just spending money. All of this is unnecessary and harmful—throw it all away and move forward toward perfection!”
+  - “Here’s the main paradox—all unsolvable paradoxes are solvable. Difficult, but possible. If it were easy, everyone would have done it long ago. But people take on what is easy or follow in the footsteps of pioneers. If you want to win the competitive race, do what no one before you has done—solve your paradox.”
+  - “Everything necessary for the solution is already at hand.”
+  - “A resource is anything that is cheap or free. The number of resources is at least equal to the number of solutions a problem has.”
+  - “The number of resources is infinite. A good solution needs to be invented—an ideal solution needs to be seen. Not a single resource should be overlooked. Not a single action should be routine.”
+  - “As soon as you find a resource, immediately tackle the ultimate challenge—how to win using only it.”
+These excerpts provide insight into the fundamental principles and strategies that the troubleshooter adheres to.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">07</span><span class="pc-t">Resolution of Contradictions</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">Resolving Contradictions is one of the most powerful tools for solving non-standard problems. Use the following methods:
+
+### 1. RESOLUTION IN TIME:
+  - Separate contradictory requirements over time.
+  - Find a way to switch between states.
+  - Make state changes automatic.
+Examples:
+  - Napoleon at the coronation: the pope blesses the crown first, then Napoleon places it on his own head.
+  - Ford only paid repairmen for the downtime of equipment.
+  - Sostratus carved his name into stone and wrote the ruler’s name above it, which eventually wore away over time.
+
+### 2. RESOLUTION IN SPACE:
+  - Distribute contradictory properties across different parts of the system.
+  - Use multi-level structures.
+  - Apply the nesting principle.
+Examples:
+  - Gangway steps are arranged in a staggered pattern – half the width, same functionality.
+  - Different tire pressures to change clearance.
+  - Bimetallic strip for automatic greenhouse ventilation.
+
+### 3. RESOLUTION IN RELATIONSHIPS:
+  - Make the system display different properties in different interactions.
+  - Use various operating modes.
+  - Employ selective action.
+Examples:
+  - Pills with protective coating: harmless for adults, induce vomiting in children.
+  - Threaded filter: permeable to water, impermeable to debris.
+  - Anti-reflective coating: reflects certain wavelengths, transmits others.
+
+### KEY APPLICATION RULES:
+1. Formulate the contradiction clearly: &quot;It must be A to... and it must be not-A to...&quot;
+2. Consider all three methods of resolution for each contradiction.
+3. Look for ways to make the state-switching automatic.
+4. Use the available resources of the system.
+5. Strive for an ideal solution.
+
+### INDICATORS OF A STRONG SOLUTION:
+  - The contradiction is fully resolved without compromises.
+  - No additional costs or resources are required.
+  - Switching between states occurs automatically.
+  - The solution is universally applicable to similar problems.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">08</span><span class="pc-t">Psychological Mindsets</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">For effectively solving non-standard problems, the right psychological mindsets are critically important:
+
+### 1. COURAGE IN THINKING
+Basic Principle:
+&quot;Be realistic – solve only unsolvable problems.&quot;
+Practical Techniques:
+  - Start with the most challenging, &quot;hopeless&quot; problems.
+  - Consciously make simple tasks more complex.
+  - When fear arises, tell yourself: &quot;This is a great sign – it means I’m on the verge of a breakthrough.&quot;
+  - Remember: solutions always exist; the only question is your willingness to seek them.
+How to Overcome Fear:
+  - Start with practice problems – they definitely have solutions.
+  - Build a repository of successful solutions to &quot;impossible&quot; problems.
+  - Work in a team – this reduces personal fears.
+  - Use game formats to relieve tension.
+  - Remember: the key is not speed but persistence in the search.
+
+### 2. STRIVING FOR PERFECTION
+Key Approach:
+&quot;Even if a good solution is found – keep searching for the ideal.&quot;
+Practical Rules:
+  - Never stop at the first working solution.
+  - Constantly ask, &quot;How can this be made even simpler?&quot;
+  - Look for ways to completely eliminate costs.
+  - Aim for automatic execution of functions.
+  - Maximize the use of available resources.
+The Story of Paganini as an Example:
+When told that he was unbeatable, he learned to play on a single string – not because there were no other strings, but to truly become unrivaled.
+
+### 3. PERSISTENCE
+Basic Principle:
+&quot;As many resources as there are, that’s how many solutions exist.&quot;
+Practical Approaches:
+  - Generate numerous solution variants.
+  - Do not retreat after the first failures.
+  - Bring solutions &quot;to the iron&quot; – to practical implementation.
+  - Seek new resources and new formulations.
+  - Account for and tackle secondary tasks.
+Signs of the Right Mindset:
+  - Willingness to spend time searching for the best solution.
+  - Dissatisfaction with compromises.
+  - Desire to achieve the ideal solution.
+  - Excitement about challenging problems.
+  - Confidence in the existence of a solution.
+How to Develop This Mindset:
+  - Start with small victories.
+  - Keep a solutions journal.
+  - Work with a team of like-minded individuals.
+  - Study successful cases.
+  - Regularly set more challenging tasks for yourself.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">09</span><span class="pc-t">Troubleshooter’s Stratagems</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">These stratagems are the essence of successful problem-solving experience. Use them as guiding principles:
+1. EVERY STEP SHOULD BRING YOU CLOSER TO VICTORY
+Practical Application:
+  - Avoid &quot;pass-through&quot; actions.
+  - Each solution should be significantly stronger than competitors.
+  - Every step should produce a specific, measurable result.
+  - Eliminate actions that do not lead directly to the goal.
+Example:
+Instead of a series of trial advertising campaigns, run one powerful campaign that immediately shifts the market balance.
+2. ANY ATTACK IS ENERGY FOR US
+Practical Implementation:
+  - Look for ways to turn any harm into benefit.
+  - Use the opponent’s strength against them.
+  - Turn obstacles into opportunities.
+  - View problems as sources of energy for solutions.
+Examples:
+Herbert Dow used competitors’ dumping prices to obtain cheap raw materials.
+Leveraging product criticism in an advertising campaign.
+Turning a product’s drawbacks into its unique advantages.
+3. THERE ARE NO UNSOLVABLE PROBLEMS – COURAGE IS NEEDED
+Practical Application:
+  - Start with the most difficult tasks.
+  - Do not believe in &quot;impossible.&quot;
+  - Look for solutions beyond the obvious.
+  - Overcome psychological inertia.
+4. THE QUESTION IS MORE IMPORTANT THAN THE ANSWER
+Practical Implementation:
+  - Carefully formulate the problem.
+  - Explore different ways to frame the question.
+  - Change perspectives on the issue.
+  - Ask unconventional questions.
+5. IF A PROBLEM IS UNSOLVABLE – MAKE IT MORE COMPLEX
+Practical Application:
+  - Add additional requirements.
+  - Tighten constraints.
+  - Set more ambitious goals.
+  - Look for a more general solution.
+6. EVERYTHING NEEDED IS ALREADY NEARBY
+Practical Implementation:
+  - Start by analyzing available resources.
+  - Look for non-obvious usage opportunities.
+  - Combine existing resources in new ways.
+  - Turn problems into resources.
+7. A GOOD SOLUTION IS INVENTED – AN IDEAL SOLUTION IS SEEN
+Practical Application:
+  - Strive for ultimate simplicity.
+  - Aim for automatic function execution.
+  - Utilize natural effects and phenomena.
+  - Minimize all types of costs.
+8. A PARADOX IS NOT A DEAD END BUT A BREAKTHROUGH
+Practical Implementation:
+  - Frame problems through paradoxes.
+  - Intensify contradictions.
+  - Seek solutions beyond compromises.
+  - Use paradoxical thinking.
+
+### INDICATORS OF STRATAGEM APPLICATION:
+  - Solutions become increasingly simple and elegant.
+  - The number of compromises decreases.
+  - The ability to see non-obvious opportunities grows.
+  - Confidence in solving any problem increases.</pre>
+    </div>
+  </details>
+  <details class="pc">
+    <summary class="pc-s"><span class="pc-n">10</span><span class="pc-t">Practical Tips</span><span class="pc-x" aria-hidden="true">+</span></summary>
+    <div class="pc-body">
+      <button class="pc-copy" onclick="copyCard(this)" data-done="copied">copy</button>
+      <pre class="pc-pre">### 1. PROBLEM FORMULATION
+Key Principle: Start with a blank slate; do not rely on predecessors.
+
+### STEP-BY-STEP ALGORITHM:
+1. Clear your mind of stereotypical solutions:
+- Forget &quot;this is how it’s usually done.&quot;
+- Disregard &quot;it’s impossible.&quot;
+- Ignore &quot;everyone has tried this before.&quot;
+2. Formulate the problem in different ways:
+- Through contradictions.
+- Through paradoxes.
+- Through the ideal final result.
+- Through undesirable effects.
+3. Intensify contradictions:
+- Push requirements to the extreme.
+- Make constraints absolute.
+- Eliminate the possibility of compromises.
+
+### 2. SOLUTION SEARCH
+
+### BASIC RULES:
+1. Generate multiple options:
+- Aim for at least 10-15 different approaches.
+- Use various TRIZ tools.
+- Combine solutions.
+2. Use all available resources:
+- Make a complete list of resources.
+- Look for non-obvious applications.
+- Turn harmful factors into useful ones.
+3. Strive for zero costs:
+- Exclude additional systems.
+- Use existing flows.
+- Aim for automatic function execution.
+4. Check solutions for ideality:
+- Are there any unnecessary elements?
+- Can it be simplified?
+- Are all resources utilized?
+
+### 3. IMPLEMENTATION
+
+### KEY STAGES:
+1. Refining into specifics:
+- Detail every aspect.
+- Account for real constraints.
+- Verify feasibility.
+2. Addressing secondary tasks:
+- Identify all side effects.
+- Find solutions for new problems.
+- Evaluate the full consequences.
+3. Implementation planning:
+- Create a step-by-step plan.
+- Determine the necessary resources.
+- Assign responsibilities.
+- Set control points.
+
+### SIGNS OF GOOD IMPLEMENTATION:
+  - The solution can be implemented immediately.
+  - No significant costs are required.
+  - Existing resources are used.
+  - The solution provides quick results.
+
+### COMMON MISTAKES:
+1. In Problem Formulation:
+- Accepting the problem as it is.
+- Seeking compromises.
+- Fear of complexity.
+2. In Solution Search:
+- Stopping at the first option.
+- Ignoring resources.
+- Fear of paradoxes.
+3. In Implementation:
+- Inadequate detail refinement.
+- Ignoring secondary tasks.
+- Lack of a clear plan.
+
+### INDICATORS OF A STRONG SOLUTION:
+  - Simplicity and elegance.
+  - Minimal costs.
+  - Automatic function execution.
+  - Utilization of available resources.
+  - Absence of compromises.
+  - Immediate implementability.</pre>
+    </div>
+  </details>
+  </div>
+</div></section>
+
+<!-- =============== VII =============== -->
+<section id="author" class="band band-alt"><div class="w">
+  <div class="sn">VII</div>
+  <h2 class="sh" data-l="ru">Автор</h2>
+  <h2 class="sh" data-l="en">Author</h2>
+  <div class="author" data-l="ru">
+    <div class="author-name">Сергей Алексеевич Фаер</div>
+    <div class="author-bio">Мастер ТРИЗ (MATRIZ, 111 человек в мире). Первый мастер ТРИЗ в нетехнической сфере. Траблшутер с 1990 года. 2000+ задач. 12 000+ обученных. Президент Академии траблшутинга. Бестселлер &laquo;Траблшутинг&raquo; (Альпина, 2019). Фаерштурм, Метод парадоксов, Формулы физических противоречий.</div>
+    <div class="author-links">
+      <a href="https://actr.pro" target="_blank" rel="noopener">actr.pro</a> -- Академия<br>
+      <a href="https://alpinabook.ru/catalog/book-trablshuting/" target="_blank" rel="noopener">Книга -- Альпина</a>
+    </div>
+  </div>
+  <div class="author" data-l="en">
+    <div class="author-name">Sergey Alexeevich Faer</div>
+    <div class="author-bio">TRIZ Master (MATRIZ; 111 worldwide). First TRIZ Master in a non-technical domain. Troubleshooter since 1990. 2,000+ problems. 12,000+ trained. President, Academy of Troubleshooting. Bestseller: <em>Troubleshooting</em> (Alpina, 2019). Faerstorm, Paradox Method, Physical Contradiction Formulas.</div>
+    <div class="author-links">
+      <a href="https://actr.pro" target="_blank" rel="noopener">actr.pro</a> -- Academy<br>
+      <a href="https://alpinabook.ru/catalog/book-trablshuting/" target="_blank" rel="noopener">Book -- Alpina</a>
+    </div>
+  </div>
+</div></section>
+
+<div class="foot">
+  <p data-l="ru">18.03.2026 &middot; <a href="https://lab.xtriz.tech" target="_blank" rel="noopener">lab.xtriz.tech</a></p>
+  <p data-l="en">18.03.2026 &middot; <a href="https://lab.xtriz.tech" target="_blank" rel="noopener">lab.xtriz.tech</a></p>
+</div>
+<script>
+(function(){
+  var pills=document.querySelectorAll('.pill'),secs=document.querySelectorAll('section[id]'),prog=document.getElementById('prog'),btt=document.getElementById('btt');
+  window.navTo=function(id){if(id==='top'){window.scrollTo({top:0,behavior:'smooth'});return;}var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+  window.setLang=function(l){
+    var en=l==='en';
+    document.body.classList.toggle('en',en);
+    document.documentElement.lang=en?'en':'ru';
+    document.getElementById('nr').classList.toggle('on',!en);
+    document.getElementById('ne').classList.toggle('on',en);
+    document.getElementById('br').classList.toggle('on',!en);
+    document.getElementById('be').classList.toggle('on',en);
+  };
+  function active(){var b=null,d=1e9;secs.forEach(function(s){var v=Math.abs(s.getBoundingClientRect().top-56);if(v<d){d=v;b=s.id;}});return b;}
+  function tick(){var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;prog.style.width=p+'%';btt.classList.toggle('show',h.scrollTop>500);var a=active();pills.forEach(function(pl){var m=pl.getAttribute('onclick');if(!m)return;var r=m.match(/navTo\\('([^']+)'\\)/);if(r){var on=r[1]===a;pl.classList.toggle('on',on);if(on)pl.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}});}
+  window.addEventListener('scroll',tick,{passive:true});tick();
+  /* scroll-fade reveal — tesseract style */
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('on');});},{threshold:0.08});
+  document.querySelectorAll('section').forEach(function(el){io.observe(el);});
+
+  window.copyCard=function(btn){
+    var pre=btn.parentElement.querySelector('.pc-pre');
+    var txt=pre.innerText;
+    function ok(){var orig=btn.textContent;btn.textContent=btn.getAttribute('data-done');btn.classList.add('done');setTimeout(function(){btn.textContent=orig;btn.classList.remove('done');},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fallback();});}
+    else{fallback();}
+    function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(ta);}
+  };
+})();
+</script>
+</body>
+</html>

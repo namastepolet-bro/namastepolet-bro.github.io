@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Сергей Фаер — мастер ТРИЗ и траблшутер | xFaer</title>
+  <meta name="description" content="Как решить задачу, когда очевидные ходы закончились? Разберите три кейса с Сергеем Фаером и попробуйте один из 47 приёмов ТРИЗ на своей задаче.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="xFaer">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Сергей Фаер — мастер ТРИЗ и траблшутер">
+  <meta property="og:description" content="Как решить задачу, когда очевидные ходы закончились? Разберите три кейса с Сергеем Фаером и попробуйте один из 47 приёмов ТРИЗ на своей задаче.">
+  <meta property="og:url" content="https://lab.xtriz.tech/xfaer/">
+  <meta property="og:image" content="https://lab.xtriz.tech/xfaer/assets/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Сергей Фаер на фоне жёлтого лабиринта. xFaer — одна задача, 47 способов увидеть её иначе.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f8f7f2">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/faer.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="atoms.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body id="top">
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol viewBox="0 0 24 24" id="arr"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol viewBox="0 0 24 24" id="out"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol viewBox="0 0 24 24" id="play"><path d="M7 4.5 20 12 7 19.5Z" stroke-linejoin="round" fill="currentColor"/></symbol>
+    <symbol viewBox="0 0 24 24" id="close"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  </svg>
+  <a class="skip" href="#cases">К содержанию</a>
+  <header class="wrap masthead">
+    <a class="logo" href="#top" aria-label="xFaer, к началу"><img src="assets/mark.svg" width="37" height="37" alt="">xFaer</a>
+    <nav id="navigation" aria-label="Разделы сайта">
+      <a href="#cases">Кейсы</a>
+      <a href="#atoms">47 атомов</a>
+      <a href="#expert">О Сергее</a>
+      <a href="read/project.html">xFaer</a>
+      <a href="#offers">Форматы</a>
+    </nav>
+    <a class="btn black header-cta" href="#cta">Обсудить задачу <svg><use href="#out"/></svg></a>
+    <button id="menu" type="button" aria-label="Меню" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="mono role"><i></i> Мастер ТРИЗ <span>/</span> Траблшутер</div>
+          <h1>Сергей<br><span>Фаер<svg viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true"><path d="M3 20Q101 -1 280 4L272 6 351 12 336 15 361 19 332 20 345 23 Q165 11 5 28L22 23 1 25Z"/></svg></span></h1>
+          <p>Помогаю компаниям решать «нерешаемые» задачи с помощью ТРИЗ и метода парадоксов.</p>
+          <div class="actions">
+            <a class="btn yellow" href="#cases">Разобрать кейс <svg><use href="#arr"/></svg></a>
+            <a class="watch" href="https://www.youtube.com/watch?v=x-_RdJAaGGE" target="_blank" rel="noopener" data-dialog="interview"><span><svg><use href="#play"/></svg></span>Смотреть интервью</a>
+          </div>
+        </div>
+        <div class="art">
+          <div class="dots"></div>
+          <span class="register reg-one" aria-hidden="true"></span>
+          <span class="register reg-two" aria-hidden="true"></span>
+          <svg class="maze" viewBox="0 0 600 600" aria-hidden="true">
+            <circle cx="300" cy="300" r="292" fill="currentColor"/>
+            <g class="paths" fill="none" stroke-width="9">
+              <circle cx="300" cy="300" r="253" pathLength="360" stroke-dasharray="55 9 78 10 34 9 93 9 53 10"/>
+              <circle cx="300" cy="300" r="214" pathLength="360" stroke-dasharray="22 11 96 11 30 11 42 11 74 11 41"/>
+              <circle cx="300" cy="300" r="175" pathLength="360" stroke-dasharray="51 13 40 13 54 13 67 13 69 13 14"/>
+              <circle cx="300" cy="300" r="136" pathLength="360" stroke-dasharray="73 16 33 16 60 16 70 16 44 16"/>
+              <path d="M8 300h39m39 0h39m350 0h39m39 0h39M300 8v39m0 39v39"/>
+              <path d="M47 300h39m39 0h39m350 0h39" transform="rotate(24 300 300)"/>
+              <path d="M8 300h78m39 0h39m311 0h39m39 0h39" transform="rotate(-16 300 300)"/>
+              <path d="M47 300h39m0 0h39m350 0h78" transform="rotate(-42 300 300)"/>
+              <path d="M47 300h39m428 0h39" transform="rotate(45 300 300)"/>
+              <path d="M8 300h39m39 0h39m389 0h39" transform="rotate(62 300 300)"/>
+              <path d="M47 300h39m389 0h39" transform="rotate(12 300 300)"/>
+            </g>
+          </svg>
+          <img class="portrait" src="assets/faer.webp" width="1254" height="1254" fetchpriority="high" alt="Сергей Фаер. Графический портрет по фотографиям проекта xFaer">
+          <button class="aside-note" type="button" data-dialog="reverse" title="Попробовать приём № 28">А если<br>наоборот?
+            <svg viewBox="0 0 102 79" aria-hidden="true"><path d="M98 5C59 6 32 49 54 48 82 46 39 4 6 72M3 48Q7 67 5 75L25 63M4 72L3 56"/></svg>
+          </button>
+          <svg class="escape" viewBox="0 0 145 170" aria-hidden="true">
+            <path d="M135 149c-92 6-87-52-68-52 22 0 11 33-16 21C21 104 17 55 31 15M12 34Q28 19 32 10L41 42M15 33L31 13"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <div class="clients">
+      <div class="wrap brands">
+        <span class="mono">Среди <br>клиентов</span>
+        <img src="assets/clients/brand7.png" alt="Сбер">
+        <img src="assets/clients/brand8.png" alt="Газпром нефть">
+        <img src="assets/clients/brand9.png" alt="СИБУР">
+        <img src="assets/clients/brand14.png" alt="ВТБ">
+        <img src="assets/clients/brand11.png" alt="АЛРОСА">
+        <img src="assets/clients/brand10.png" alt="РУСАЛ">
+      </div>
+    </div>
+
+    <section class="wrap chapter" id="cases">
+      <div class="label mono">01 <span></span> Практика</div>
+      <div class="chapter-title">
+        <h2>Метод парадоксов</h2>
+        <p>Попробуйте решить одну из трёх задач. Если зашли в тупик, откройте подсказку и посмотрите, как Фаер меняет сам вопрос.</p>
+      </div>
+      <div class="cases">
+        <button class="case" data-dialog="example" data-index="0">
+          <span class="mono">01 / Маркетинг</span><span class="drawing"></span>
+          <strong>Как остаться с клиентом, когда он ушёл к другим?</strong>
+          <span class="link">Разобрать задачу <svg><use href="#arr"/></svg></span>
+        </button>
+        <button class="case" data-dialog="example" data-index="1">
+          <span class="mono">02 / Строительство</span><span class="drawing"></span>
+          <strong>Как проверить стройку, не сходя с места?</strong>
+          <span class="link">Разобрать задачу <svg><use href="#arr"/></svg></span>
+        </button>
+        <button class="case" data-dialog="example" data-index="2">
+          <span class="mono">03 / Управление</span><span class="drawing"></span>
+          <strong>Как уместить день обучения в час совещания?</strong>
+          <span class="link">Разобрать задачу <svg><use href="#arr"/></svg></span>
+        </button>
+      </div>
+      <noscript><a href="read/exhibition.html">Прочитать разбор выставки</a></noscript>
+    </section>
+
+    <section id="atoms" class="night">
+      <div class="wrap chapter">
+        <div class="label mono">02 <span></span> Инструменты</div>
+        <h2>47 атомов траблшутера</h2>
+        <div class="two">
+          <div>
+            <p>Выберите номер или найдите приём по названию. В каждой карточке есть короткое упражнение и вопрос для вашей задачи.</p>
+            <div class="atom-tools">
+              <button class="link" id="open-list" data-dialog="directory"><svg viewBox="0 0 24 24"><path d="M2 5h3m3 0h14M2 12h3m3 0h14M2 19h3m3 0h14"/></svg> Все названия</button>
+              <button class="link" id="random"><svg viewBox="0 0 24 24"><path d="M2 5h3c5 0 8 14 14 14h2m-4-4 4 4-4 4M2 19h3q2 0 5-4m4-6q3-4 5-4h2m-4 4 4-4-4-4"/></svg> Случайный приём</button>
+            </div>
+            <div id="grid" aria-label="Выбор приёма"></div>
+            <a class="under" href="read/atoms.html">Читать все 47 приёмов <svg><use href="#arr"/></svg></a>
+          </div>
+          <div class="paper">
+            <div aria-live="polite" aria-atomic="true">
+              <div class="mono">Атом <span id="number">№ 27</span> / 47</div>
+              <h3 id="atom-name">Обратить вред в пользу</h3>
+              <p id="atom-text">Что мешает вам чаще всего? Подумайте, как использовать саму помеху для получения нужного результата.</p>
+              <p class="hand" id="atom-question">Как сделать так, чтобы чем сильнее помеха, тем лучше результат?</p>
+            </div>
+            <div class="paper-actions">
+              <a class="link" href="#product">Применить к своей задаче <svg><use href="#arr"/></svg></a>
+              <div class="pair"><button id="back" aria-label="Предыдущий приём"><svg><use href="#arr"/></svg></button><button id="next" aria-label="Следующий приём"><svg><use href="#arr"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap chapter bio" id="expert">
+      <div class="label mono">03 <span></span> О Сергее</div>
+      <div class="two">
+        <a href="https://www.youtube.com/watch?v=x-_RdJAaGGE" target="_blank" rel="noopener" data-dialog="interview" class="photo">
+          <img src="assets/interview.webp" loading="lazy" alt="Сергей Фаер за чашкой кофе" width="1280" height="854">
+          <span class="watch"><span><svg><use href="#play"/></svg></span>Сила парадокса</span>
+        </a>
+        <div>
+          <blockquote>«Больше всего в жизни я люблю удивлять. И красивые победы»</blockquote>
+          <h2>Сергей Фаер</h2>
+          <p>Мастер ТРИЗ — теории решения изобретательских задач. С конца 1980-х применяет инженерные приёмы к задачам бизнеса. Разработал метод парадоксов и написал книгу «Траблшутинг». Вместе с Алисой Фаер создал «Фаерштурм».</p>
+          <p>В 2012 году получил диплом мастера ТРИЗ за исследование приёмов в политике, рекламе и PR. Работал с командами Сбера, СИБУРа, АЛРОСА и «Газпром нефти».</p>
+          <div class="bio-links">
+            <a class="under" href="read/bio.html">Биография <svg><use href="#arr"/></svg></a>
+            <a class="under" href="read/diploma.html">Диплом мастера ТРИЗ <svg><use href="#arr"/></svg></a>
+            <a class="under" href="read/cv.html" hreflang="en">CV (EN) <svg><use href="#arr"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap chapter ruled" id="product">
+      <div class="two">
+        <div class="practice-intro">
+          <div class="practice-heading">
+            <div>
+              <div class="label mono">04 <span></span> Практикум</div>
+              <h2><a href="read/project.html">Карманный<br>траблшутер</a></h2>
+            </div>
+            <img src="assets/notebook.webp" width="1000" height="1000" alt="" loading="lazy">
+          </div>
+          <p>Начните с двух фраз: «Я хочу…» и «Мне мешает…». Затем выберите один из 47 приёмов Фаера.</p>
+          <p>У вас будет два черновика: запрос для самостоятельного разбора и короткое сообщение Сергею.</p>
+          <a class="under" href="read/project.html">Как устроен проект <svg><use href="#arr"/></svg></a>
+        </div>
+        <form id="task">
+          <div class="task-heading">
+            <label for="goal">Какого результата вы хотите?</label>
+            <button type="button" id="sample" aria-controls="goal limit choice">Пример с выставки</button>
+          </div>
+          <textarea id="goal" required maxlength="450" rows="2" placeholder="Что должно измениться и для кого?"></textarea>
+          <label for="limit">Что мешает?</label>
+          <textarea id="limit" required maxlength="450" rows="2" placeholder="Какое условие нельзя нарушить?"></textarea>
+          <label for="choice">Приём Фаера</label>
+          <select id="choice"></select>
+          <button class="btn black" type="submit">Собрать запрос <svg><use href="#arr"/></svg></button>
+          <p class="fine">Текст остаётся в вашем браузере.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="wrap chapter ruled" id="offers">
+      <div class="label mono">05 <span></span> Для компаний</div>
+      <div class="two">
+        <div><h2>Форматы работы</h2><p>Можно прийти с одним вопросом или собрать команду и провести серию сессий. Сроки и стоимость зависят от задачи.</p></div>
+        <div class="formats">
+          <details open><summary>Стратегическая сессия</summary><p>Четыре часа онлайн или очно. Выбираем одну задачу, выясняем, какие требования конфликтуют, и намечаем варианты, которые команда сможет проверить.</p><a class="under" href="#cta">Обсудить сессию <svg><use href="#arr"/></svg></a></details>
+          <details><summary>Тренинг для команды</summary><p>Сотрудники приносят задачи из своей практики. На них учатся формулировать противоречия, искать доступные ресурсы и проверять свои идеи.</p><a class="under" href="#cta">Обсудить тренинг <svg><use href="#arr"/></svg></a></details>
+          <details><summary>Сопровождение проекта</summary><p>Для задач, в которых участвуют несколько подразделений. От трёх недель совместной работы с регулярными встречами и проверкой гипотез между ними.</p><a class="under" href="#cta">Обсудить проект <svg><use href="#arr"/></svg></a></details>
+          <a class="fine under" href="read/fees.html" hreflang="en">Форматы и цены за 2024 год (EN) <svg><use href="#arr"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" class="wrap chapter ruled">
+      <div class="label mono">06 <span></span> Библиотека</div>
+      <div class="two">
+        <div><h2>База знаний</h2><p>Для первого знакомства с ТРИЗ и самостоятельной практики.</p><span class="shelf-art" aria-hidden="true"></span></div>
+        <div class="resources">
+          <a href="read/paradox.html">Как придумать парадокс <small>Статья</small></a>
+          <a href="read/troubleshooting.html">Траблшутинг <small>Книга</small></a>
+          <a href="read/faerstorm.html">Фаерштурм <small>Книга</small></a>
+          <a href="read/questions.html">Контрольные вопросы <small>Практика</small></a>
+          <a href="read/conflict.html">Поиск противоречий <small>Практика</small></a>
+          <a href="read/project.html">Замысел xFaer <small>Проект</small></a>
+          <a href="read/archive.html">Архив материалов <small>Каталог</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="contact">
+      <div class="wrap chapter">
+        <h2>В чём ваш тупик?</h2>
+        <p>Напишите Сергею Фаеру. Расскажите, чего хотите добиться, что уже пробовали и где возникло препятствие.</p>
+        <div class="actions">
+          <a class="btn black" id="sergey-chat" href="https://t.me/SergFaer" target="_blank" rel="noopener">Сергею в Telegram <svg><use href="#out"/></svg></a>
+          <a class="btn border" href="https://t.me/faersergey" target="_blank" rel="noopener">Канал Сергея <svg><use href="#out"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="logo" href="#top"><img src="assets/mark.svg" width="32" height="32" alt="">xFaer</a>
+    <a href="https://lab.xtriz.tech/" target="_blank" rel="noopener">Команда проекта</a>
+    <a href="https://www.youtube.com/watch?v=ZSEiEU2h8Ck&t=191s" target="_blank" rel="noopener">Гимн Решателя</a>
+    <a href="#top" class="link">Наверх <svg><use href="#arr"/></svg></a>
+  </footer>
+
+  <dialog id="reverse" aria-labelledby="reverse-title">
+    <div class="modal">
+      <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <div class="mono">Атом № 28 / Сделать наоборот</div>
+      <h2 id="reverse-title">Как привести покупателя в магазин?</h2>
+      <p>Утром человек спешит на работу. Вечером торопится домой. Времени зайти за продуктами у него нет. Зато каждый день он ждёт поезд в метро.</p>
+      <button id="flip" class="btn yellow">Перевернуть вопрос <svg><use href="#arr"/></svg></button>
+      <div id="reversed" hidden>
+        <h3 class="hand" tabindex="-1">Как привести магазин к покупателю?</h3>
+        <p>В Сеуле Homeplus разместил на стенах станции фотографии полок с продуктами. Пассажир сканирует коды, пока ждёт поезд, и выбирает время доставки домой.</p>
+        <a class="under" href="read/homeplus.html">Разобрать историю Homeplus <svg><use href="#arr"/></svg></a>
+        <div class="actions"><a class="btn yellow" id="reverse-task" href="#product">Попробовать на своей задаче <svg><use href="#arr"/></svg></a></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="example" aria-labelledby="case-title">
+    <div class="modal">
+      <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <div class="mono" id="case-tag"></div>
+      <h2 id="case-title"></h2>
+      <div id="problem">
+        <p id="case-intro"></p>
+        <details id="hint"><summary>Подсказка</summary><p class="hand" id="case-hint"></p></details>
+        <button class="btn yellow" id="solve">Показать решение <svg><use href="#arr"/></svg></button>
+      </div>
+      <div id="answer" hidden>
+        <h3 tabindex="-1">Ход Фаера</h3><p id="case-solution"></p>
+        <a class="under" id="source" href="read/exhibition.html">Читать полный разбор <svg><use href="#arr"/></svg></a>
+        <div class="actions"><a id="try" href="#atoms" class="btn yellow">Взять приём</a><button id="more" class="link">Следующий кейс <svg><use href="#arr"/></svg></button></div>
+        <button class="under" id="again">Вернуться к условию</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="interview" aria-labelledby="video-title">
+    <div class="modal">
+      <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <div class="mono">Видео / «Знаю как»</div>
+      <h2 id="video-title">Сила парадокса</h2>
+      <p>Сергей Фаер о том, как довести задачу до абсурда и увидеть в ней подсказку. Выберите, с какого места смотреть интервью на YouTube.</p>
+      <div class="resources">
+        <a href="https://www.youtube.com/watch?v=x-_RdJAaGGE" target="_blank" rel="noopener">С начала <small>00:00</small></a>
+        <a href="https://www.youtube.com/watch?v=x-_RdJAaGGE&t=1604s" target="_blank" rel="noopener">Примеры парадоксальных задач <small>26:44</small></a>
+        <a href="https://www.youtube.com/watch?v=x-_RdJAaGGE&t=2328s" target="_blank" rel="noopener">Как формулировать парадоксы <small>38:48</small></a>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="directory" aria-labelledby="list-title">
+    <div class="modal">
+      <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <h2 id="list-title">47 атомов</h2>
+      <input type="search" id="search" autofocus placeholder="Название или номер" aria-label="Поиск по названию или номеру">
+      <div id="matches"></div>
+    </div>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <div class="modal">
+      <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+      <h2 id="result-title">Ваш запрос</h2>
+      <div class="draft-toggle"><button id="for-study" aria-pressed="true">Для разбора</button><button id="for-sergey" aria-pressed="false">Для Сергея</button></div>
+      <p id="draft-tip">Проверьте текст и перенесите его в удобный чат.</p>
+      <textarea id="prompt" aria-label="Готовый запрос" rows="10"></textarea>
+      <div class="actions"><button class="btn yellow" id="clipboard">Скопировать <svg><use href="#copy"/></svg></button><a class="link" id="draft" target="_blank" rel="noopener" hidden>Открыть Telegram <svg><use href="#out"/></svg></a></div>
+      <span class="fine" role="status" id="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dahab Dream — door · دار · дверь</title>
+<meta name="description" content="Talk to Dahab Dream — choose your language and messenger.">
+<style>
+  :root{
+    --paper:#faf8f3;      /* тёплый белый Стратиграф */
+    --ink:#2b2723;        /* тёмная земля */
+    --carneol:#8f3221;    /* карнеол */
+    --carneol-soft:#8f322115;
+    --line:#d9d2c4;       /* песчаная линия */
+    --muted:#7a7264;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{min-height:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Spectral',Georgia,'Times New Roman',serif;
+    display:flex;flex-direction:column;
+    min-height:100svh;
+    padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:0}
+  /* шапка */
+  header{text-align:center;padding-bottom:22px}
+  .mark{
+    font-family:'Cormorant',Georgia,serif;
+    font-weight:600;font-size:clamp(30px,9vw,40px);letter-spacing:.04em;
+    color:var(--carneol);line-height:1.05;
+  }
+  .sub{margin-top:6px;font-size:14.5px;color:var(--muted);line-height:1.5}
+  .sub .ar{display:inline-block;direction:rtl}
+  /* страты — языковые слои */
+  .strata{border-top:1px solid var(--line)}
+  .lang{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    width:100%;padding:17px 4px;border:0;border-bottom:1px solid var(--line);
+    background:none;cursor:pointer;text-align:left;
+    font-family:inherit;color:var(--ink);
+    transition:background .15s;
+  }
+  .lang:active{background:var(--carneol-soft)}
+  .lang .name{font-size:20px;font-weight:500}
+  .lang .hint{font-size:13px;color:var(--muted);white-space:nowrap}
+  .lang.likely{box-shadow:inset 3px 0 0 var(--carneol);padding-left:12px}
+  .lang[data-lang="ar"]{direction:rtl;text-align:right}
+  /* шаг 2 — платформы */
+  #step2{display:none}
+  .prompt{padding:20px 4px 16px;font-size:16.5px;line-height:1.55}
+  .prompt.rtl{direction:rtl;text-align:right}
+  .platforms{display:flex;flex-direction:column;gap:12px}
+  .btn{
+    display:block;width:100%;padding:16px 18px;
+    border:1.5px solid var(--carneol);border-radius:4px;
+    text-decoration:none;text-align:center;
+    font-family:inherit;font-size:17.5px;font-weight:500;
+    color:var(--carneol);background:none;
+    transition:background .15s,color .15s;
+  }
+  .btn.primary{background:var(--carneol);color:var(--paper)}
+  .btn:active{background:#6f2418;color:var(--paper)}
+  .back{
+    margin-top:18px;background:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:13.5px;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;padding:6px;
+  }
+  /* тизер Dahab 2030 — симметрия с шапкой */
+  .invite{margin-top:auto;padding:40px 0 6px;text-align:center;display:block;text-decoration:none}
+  .invite .num{
+    font-family:'Cormorant',Georgia,serif;
+    font-weight:600;font-size:clamp(28px,8.4vw,37px);letter-spacing:.03em;
+    color:var(--carneol);line-height:1.1;
+  }
+  .invite .tag{margin-top:6px;font-size:14.5px;color:var(--muted);line-height:1.5}
+  .invite .tag .ar{display:inline-block;direction:rtl;unicode-bidi:isolate}
+  .invite .down{display:block;margin:14px auto 0;width:22px;height:34px;color:var(--carneol)}
+  @media (prefers-reduced-motion:no-preference){
+    .invite .down{animation:drift 1.8s ease-in-out infinite}
+    @keyframes drift{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(8px);opacity:1}}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .wrap{animation:rise .45s ease-out}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  }
+  /* ekran 2 */
+  #below{border-top:1px solid var(--line)}
+  .stick{position:sticky;top:0;z-index:5;background:var(--paper);
+    border-bottom:1px solid var(--line);padding:10px 22px}
+  .stickin{max-width:420px;margin:0 auto;display:flex;
+    justify-content:space-between;align-items:center}
+  .stick a{color:var(--carneol);text-decoration:none;font-size:14px;font-weight:500}
+  .stick .lswitch button{background:none;border:0;cursor:pointer;
+    font-size:13px;color:var(--muted);padding:4px 7px;font-family:inherit}
+  .stick .lswitch button.on{color:var(--carneol);font-weight:600}
+  .s2wrap{width:100%;max-width:420px;margin:0 auto;
+    padding:26px 22px max(28px,env(safe-area-inset-bottom))}
+  .rtl{direction:rtl;text-align:right}
+  .pulse{background:#fff;border:1px solid var(--line);border-radius:6px;
+    padding:20px 18px;text-align:center}
+  .pulse .big{font-family:'Cormorant',Georgia,serif;font-weight:600;
+    font-size:clamp(30px,9vw,40px);color:var(--carneol);line-height:1.05;letter-spacing:.02em}
+  .pulse .cap{font-size:14.5px;color:var(--muted);line-height:1.55;margin-top:9px}
+  .intro{font-size:15.5px;line-height:1.62;margin:24px 0 4px}
+  .modes{display:flex;flex-direction:column;gap:13px;margin-top:22px}
+  .mode{border:1.5px solid var(--line);border-radius:6px;padding:15px 16px 13px}
+  .mode h3{font-size:17px;margin-bottom:5px;font-weight:600}
+  .mode p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+  .mode .go{display:inline-block;margin-right:12px;font-size:14.5px;color:var(--carneol);
+    text-decoration:none;border-bottom:1px solid var(--carneol);padding-bottom:1px}
+  .rtl .mode .go{margin-right:0;margin-left:12px}
+</style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-H4clBXOCl9bbnla_nHIa7ZG6iqY.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/spectral-rnCs-xNNww_2s0amA9uSsF3DY_GtWA.woff2">
+<link rel="stylesheet" href="/fonts/fonts.css">
+</head>
+<body>
+<div id="top" style="min-height:100svh;display:flex;flex-direction:column">
+<div class="wrap">
+  <header>
+    <div class="mark">Dahab Dream</div>
+    <div class="sub" id="subline">
+      Голос места · The voice of the place · <span class="ar">صوت المكان</span>
+    </div>
+  </header>
+
+  <!-- ШАГ 1 · выбор языка (слои-страты) -->
+  <div id="step1" class="strata" role="group" aria-label="Choose language">
+    <button class="lang" data-lang="ru">
+      <span class="name">Русский</span><span class="hint">говорим по-русски</span>
+    </button>
+    <button class="lang" data-lang="en">
+      <span class="name">English</span><span class="hint">let's talk</span>
+    </button>
+    <button class="lang" data-lang="ar">
+      <span class="name">العربية</span><span class="hint">نتحدث بالعربية</span>
+    </button>
+  </div>
+
+  <!-- ШАГ 2 · выбор платформы -->
+  <div id="step2">
+    <div class="prompt" id="prompt"></div>
+    <div class="platforms">
+      <a class="btn primary" id="btnWA" href="#">WhatsApp</a>
+      <a class="btn" id="btnTG" href="#">Telegram</a>
+    </div>
+    <button class="back" id="back"></button>
+  </div>
+
+  <a class="invite" href="#below" aria-label="Dahab 2030 — scroll for more">
+    <div class="num">$12 000 000</div>
+    <div class="tag">Инвестиции встречают идеи · Investment meets ideas · <span class="ar">الاستثمار يلتقي بالأفكار</span></div>
+    <svg class="down" viewBox="0 0 22 34" fill="none" aria-hidden="true">
+      <path d="M11 2 v24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M4 21 l7 9 7-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+(function(){
+  var WA_NUM = "79771010000";
+  var TG_BOT = "dd_door_polygon_bot";
+  var T = {
+    ru:{prompt:"Это дверь к Dahab Dream — можно спросить о месте, рассказать своё или просто познакомиться. Где удобнее говорить?",
+        wa:"Привет! Расскажи о себе", back:"← выбрать другой язык", rtl:false},
+    en:{prompt:"This is the door to Dahab Dream — ask about the place, share your story, or just say hi. Where would you like to talk?",
+        wa:"Hi! Tell me about yourself", back:"← choose another language", rtl:false},
+    ar:{prompt:"هذا باب Dahab Dream — اسأل عن المكان، شارك قصتك، أو فقط قل مرحبًا. أين تفضّل الحديث؟",
+        wa:"مرحبا! عرّفني بنفسك", back:"اختر لغة أخرى ←", rtl:true}
+  };
+  var s1=document.getElementById("step1"), s2=document.getElementById("step2"),
+      p=document.getElementById("prompt"), bWA=document.getElementById("btnWA"),
+      bTG=document.getElementById("btnTG"), back=document.getElementById("back");
+
+  /* мягкая подсветка вероятного языка — выбор всё равно за человеком */
+  try{
+    var nav=(navigator.language||"").slice(0,2);
+    if(nav==="ru"||nav==="ar"){
+      var el=document.querySelector('.lang[data-lang="'+nav+'"]');
+      if(el) el.classList.add("likely");
+    } else {
+      document.querySelector('.lang[data-lang="en"]').classList.add("likely");
+    }
+  }catch(e){}
+
+  function choose(lang){
+    var t=T[lang];
+    p.textContent=t.prompt;
+    p.classList.toggle("rtl",t.rtl);
+    bWA.href="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t.wa);
+    bTG.href="https://t.me/"+TG_BOT+"?start="+lang;
+    back.textContent=t.back;
+    s1.style.display="none"; s2.style.display="block";
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".lang"),function(b){
+    b.addEventListener("click",function(){choose(b.getAttribute("data-lang"));});
+  });
+  back.addEventListener("click",function(){
+    s2.style.display="none"; s1.style.display="";
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+  var T2={
+   ru:{cap:"\u0438\u043d\u0432\u0435\u0441\u0442\u0438\u0446\u0438\u043e\u043d\u043d\u044b\u0439 \u0438\u043d\u0442\u0435\u0440\u0435\u0441, \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0433\u043e\u0432\u043e\u0440\u0430\u043c\u0438 (KSA \u00b7 \u041e\u043c\u0430\u043d); \u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u0443\u0435\u0442\u0441\u044f \u043f\u043e\u0434 \u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u043e \u043a\u0440\u0438\u0442\u0435\u0440\u0438\u044f\u043c #dahab_2030",
+       intro:"Dahab Dream \u2014 \u0436\u0438\u0432\u043e\u0439 \u0433\u043e\u043b\u043e\u0441 \u043c\u0435\u0441\u0442\u0430 \u0438 \u043f\u043b\u043e\u0449\u0430\u0434\u043a\u0430 \u0441\u0431\u043e\u0440\u0430 \u043f\u0440\u043e\u0435\u043a\u0442\u043e\u0432. \u0421\u043e\u0431\u0438\u0440\u0430\u0435\u043c \u0437\u043d\u0430\u043d\u0438\u044f \u043e\u0442 \u0442\u0435\u0445, \u043a\u0442\u043e \u0437\u043d\u0430\u0435\u0442 \u0414\u0430\u0445\u0430\u0431 \u0438\u0437\u043d\u0443\u0442\u0440\u0438, \u043a\u043e\u043d\u0446\u0435\u043d\u0442\u0440\u0438\u0440\u0443\u0435\u043c \u0438\u0445 \u0432 \u0441\u0430\u043c\u043e\u0440\u0430\u0437\u0432\u0438\u0432\u0430\u044e\u0449\u0435\u043c\u0441\u044f \u0418\u0418-\u0430\u0433\u0435\u043d\u0442\u0435 \u0438 \u0441\u043e\u0435\u0434\u0438\u043d\u044f\u0435\u043c \u0441\u0438\u043b\u044c\u043d\u044b\u0435 \u043c\u0435\u0441\u0442\u043d\u044b\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b \u0441 \u0438\u043d\u0442\u0435\u0440\u0435\u0441\u043e\u043c \u0438\u043d\u0432\u0435\u0441\u0442\u043e\u0440\u043e\u0432 \u0441\u0442\u0440\u0430\u043d \u0417\u0430\u043b\u0438\u0432\u0430 (GCC). \u041f\u0440\u0438\u0441\u043e\u0435\u0434\u0438\u043d\u044f\u0439\u0441\u044f.",
+       m1t:"\ud83c\udf0a \u0416\u0438\u0432\u043e\u0439 \u0433\u043e\u043b\u043e\u0441 \u043c\u0435\u0441\u0442\u0430", m1p:"\u0418\u0441\u0442\u043e\u0440\u0438\u0438, \u043d\u0430\u0431\u043b\u044e\u0434\u0435\u043d\u0438\u044f, \u0437\u043d\u0430\u043d\u0438\u044f \u043e \u0414\u0430\u0445\u0430\u0431\u0435. \u0420\u0430\u0441\u0441\u043a\u0430\u0436\u0438 \u0441\u0432\u043e\u0451 \u2014 \u043e\u043d\u043e \u0441\u0442\u0430\u043d\u0435\u0442 \u0447\u0430\u0441\u0442\u044c\u044e \u043f\u0430\u043c\u044f\u0442\u0438 \u043c\u0435\u0441\u0442\u0430.",
+       m1wa:"\u041f\u0440\u0438\u0432\u0435\u0442! \u0425\u043e\u0447\u0443 \u043f\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c \u043e \u0414\u0430\u0445\u0430\u0431\u0435",
+       m2t:"\ud83d\udcc8 Dahab 2030 \u00b7 \u0438\u043d\u0432\u0435\u0441\u0442\u0438\u0446\u0438\u0438", m2p:"\u042d\u043a\u0441\u043f\u0440\u0435\u0441\u0441-\u043e\u0446\u0435\u043d\u043a\u0430 \u0431\u0438\u0437\u043d\u0435\u0441-\u0438\u0434\u0435\u0439. \u041f\u0440\u0438\u0451\u043c \u0437\u0430\u044f\u0432\u043e\u043a \u043f\u043e \u043a\u0440\u0438\u0442\u0435\u0440\u0438\u044f\u043c #dahab_2030.",
+       m2wa:"\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u0423 \u043c\u0435\u043d\u044f \u0432\u043e\u043f\u0440\u043e\u0441 \u043f\u043e Dahab 2030 / \u0438\u043d\u0432\u0435\u0441\u0442\u0438\u0446\u0438\u044f\u043c", rtl:false},
+   en:{cap:"investment interest secured through negotiations (KSA \u00b7 Oman); reserved for projects meeting #dahab_2030 criteria",
+       intro:"Dahab Dream is the living voice of this place and a gathering ground for projects. We collect knowledge from those who know Dahab from inside, concentrate it in a self-evolving AI agent, and connect strong local projects with Gulf (GCC) investors. Join in.",
+       m1t:"\ud83c\udf0a Living voice of the place", m1p:"Stories, observations, knowledge of Dahab. Share yours \u2014 it becomes part of the place's memory.",
+       m1wa:"Hi! I want to talk about Dahab",
+       m2t:"\ud83d\udcc8 Dahab 2030 \u00b7 investment", m2p:"Express evaluation of business ideas. Applications accepted under #dahab_2030 criteria.",
+       m2wa:"Hello! I have a question about Dahab 2030 / investment", rtl:false},
+   ar:{cap:"\u0627\u0647\u062a\u0645\u0627\u0645 \u0627\u0633\u062a\u062b\u0645\u0627\u0631\u064a \u0645\u0624\u0643\u062f \u0639\u0628\u0631 \u0645\u0641\u0627\u0648\u0636\u0627\u062a (\u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629 \u00b7 \u0639\u064f\u0645\u0627\u0646)\u061b \u0645\u062d\u062c\u0648\u0632 \u0644\u0645\u0634\u0627\u0631\u064a\u0639 \u062a\u0633\u062a\u0648\u0641\u064a \u0645\u0639\u0627\u064a\u064a\u0631 #dahab_2030",
+       intro:"Dahab Dream \u0647\u0648 \u0627\u0644\u0635\u0648\u062a \u0627\u0644\u062d\u064a \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0643\u0627\u0646 \u0648\u0623\u0631\u0636\u064a\u0629 \u0644\u062c\u0645\u0639 \u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639. \u0646\u062c\u0645\u0639 \u0627\u0644\u0645\u0639\u0631\u0641\u0629 \u0645\u0645\u0646 \u064a\u0639\u0631\u0641\u0648\u0646 \u062f\u0647\u0628 \u0645\u0646 \u0627\u0644\u062f\u0627\u062e\u0644\u060c \u0648\u0646\u0631\u0643\u0651\u0632\u0647\u0627 \u0641\u064a \u0630\u0627\u0643\u0631\u0629 \u062d\u064a\u0651\u0629 \u0644\u0644\u0645\u0643\u0627\u0646 \u062a\u0646\u0645\u0648 \u0645\u0639 \u0643\u0644 \u062d\u0648\u0627\u0631\u060c \u0648\u0646\u0631\u0628\u0637 \u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639 \u0627\u0644\u0645\u062d\u0644\u064a\u0629 \u0627\u0644\u0642\u0648\u064a\u0629 \u0628\u0627\u0647\u062a\u0645\u0627\u0645 \u0645\u0633\u062a\u062b\u0645\u0631\u064a \u062f\u0648\u0644 \u0627\u0644\u062e\u0644\u064a\u062c. \u0627\u0646\u0636\u0645.",
+       m1t:"\ud83c\udf0a \u0627\u0644\u0635\u0648\u062a \u0627\u0644\u062d\u064a \u0644\u0644\u0645\u0643\u0627\u0646", m1p:"\u0642\u0635\u0635 \u0648\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0648\u0645\u0639\u0631\u0641\u0629 \u0639\u0646 \u062f\u0647\u0628. \u0634\u0627\u0631\u0643 \u0645\u0627 \u0644\u062f\u064a\u0643 \u2014 \u0633\u064a\u0635\u0628\u062d \u062c\u0632\u0621\u064b\u0627 \u0645\u0646 \u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0645\u0643\u0627\u0646.",
+       m1wa:"\u0645\u0631\u062d\u0628\u0627! \u0623\u0631\u064a\u062f \u0623\u0646 \u0623\u062a\u062d\u062f\u062b \u0639\u0646 \u062f\u0647\u0628",
+       m2t:"\ud83d\udcc8 \u062f\u0647\u0628 2030 \u00b7 \u0627\u0633\u062a\u062b\u0645\u0627\u0631", m2p:"\u062a\u0642\u064a\u064a\u0645 \u0633\u0631\u064a\u0639 \u0644\u0623\u0641\u0643\u0627\u0631 \u0627\u0644\u0623\u0639\u0645\u0627\u0644. \u062a\u064f\u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0648\u0641\u0642 \u0645\u0639\u0627\u064a\u064a\u0631 #dahab_2030.",
+       m2wa:"\u0645\u0631\u062d\u0628\u0627! \u0644\u062f\u064a \u0633\u0624\u0627\u0644 \u0639\u0646 \u062f\u0647\u0628 2030 / \u0627\u0644\u0627\u0633\u062a\u062b\u0645\u0627\u0631", rtl:true}
+  };
+  function applyS2(l){
+    var t=T2[l], g=function(id){return document.getElementById(id)};
+    g("s2wrap").classList.toggle("rtl",t.rtl);
+    g("poolCap").textContent=t.cap;
+    g("introTxt").textContent=t.intro;
+    g("m1t").textContent=t.m1t; g("m1p").textContent=t.m1p;
+    g("m1wa").href="https://wa.me/79771010000?text="+encodeURIComponent(t.m1wa);
+    g("m1tg").href="https://t.me/dd_door_polygon_bot?start="+l;
+    g("m2t").textContent=t.m2t; g("m2p").textContent=t.m2p;
+    g("m2wa").href="https://wa.me/79771010000?text="+encodeURIComponent(t.m2wa);
+    g("m2tg").href="https://t.me/dd_door_polygon_bot?start="+l;
+    var bs=document.querySelectorAll(".lswitch button");
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",bs[i].getAttribute("data-l")===l);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".lswitch button"),function(b){
+    b.addEventListener("click",function(){applyS2(b.getAttribute("data-l"))});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".lang"),function(b){
+    b.addEventListener("click",function(){applyS2(b.getAttribute("data-lang"))});
+  });
+  applyS2("en");
+  });
+
+})();
+</script>
+</div>
+
+<div id="below">
+  <div class="stick"><div class="stickin">
+    <a href="#top" id="upLink">&#8593; Dahab Dream</a>
+    <span class="lswitch">
+      <button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="ar">AR</button>
+    </span>
+  </div></div>
+  <div class="s2wrap" id="s2wrap">
+    <div class="pulse">
+      <div class="big">~$12M</div>
+      <div class="cap" id="poolCap"></div>
+    </div>
+    <p class="intro" id="introTxt"></p>
+    <div class="modes">
+      <div class="mode">
+        <h3 id="m1t"></h3><p id="m1p"></p>
+        <a class="go" id="m1wa" href="#">WhatsApp &#8594;</a>
+        <a class="go" id="m1tg" href="#">Telegram &#8594;</a>
+      </div>
+      <div class="mode">
+        <h3 id="m2t"></h3><p id="m2p"></p>
+        <a class="go" id="m2wa" href="#">WhatsApp &#8594;</a>
+        <a class="go" id="m2tg" href="#">Telegram &#8594;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

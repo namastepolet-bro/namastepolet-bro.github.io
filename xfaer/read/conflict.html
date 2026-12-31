@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Поиск противоречий | xFaer</title>
+  <meta name="description" content="Бывает, что один и тот же шаг помогает и мешает. Достаточно назвать его вслух, чтобы увидеть, где именно расходятся интересы.">
+  <meta name="theme-color" content="#f8f7f2">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader.js"></script>
+</head>
+<body class="reader" id="start">
+  <header class="masthead wrap">
+    <a class="logo" href="../index.html" aria-label="xFaer · Главная"><img src="../assets/mark.svg" alt="" width="36" height="36">xFaer</a>
+    <a class="return" href="../index.html#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg> Библиотека</a>
+    <a class="btn black header-cta" href="../index.html#cta">Обсудить задачу <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </header>
+  <main class="wrap">
+    <article>
+      <header class="opening">
+        <div><div class="label mono"><span></span> Практика</div>
+          <h1>Поиск противоречий</h1>
+          <p>Бывает, что один и тот же шаг помогает и мешает. Достаточно назвать его вслух, чтобы увидеть, где именно расходятся интересы.</p>
+          
+        </div>
+        <div class="plate maze-art" aria-hidden="true"></div>
+      </header>
+      <section class="passage" ><h2>Два требования</h2><div><p>В службе поддержки ввели обязательные подробные отчёты. Следующая смена сразу видит историю обращения. Зато сотрудник тратит на запись столько времени, что очередь растёт.</p>
+    <aside class="margin-note hand">Отчёт должен быть подробным для следующей смены и коротким для автора.</aside>
+    <p>У этих требований разные адресаты. Часть истории уже есть в переписке. Что, если сотруднику нужно записать только итог и следующий шаг, а остальное доступно по ссылке?</p></div></section><section class="passage" ><h2>Теперь ваш случай</h2><div><form id="contradiction">
+      <label for="action">Какое действие вы рассматриваете?</label>
+      <input id="action" required maxlength="150" placeholder="подробно описывать каждое обращение">
+      <label for="benefit">Что улучшится?</label>
+      <input id="benefit" required maxlength="150" placeholder="смены быстрее передадут дела">
+      <label for="cost">Что ухудшится?</label>
+      <input id="cost" required maxlength="150" placeholder="клиенты будут дольше ждать">
+      <button class="btn black" type="submit">Сформулировать <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <output class="hand" id="pairing" aria-live="polite"></output>
+    </form></div></section><section class="passage" ><h2>Разведите требования</h2><div><ol class="sequence"><li><strong>Во времени</strong><p>Когда именно нужна полная история? Что можно отложить до этого момента?</p></li><li><strong>В пространстве</strong><p>Где достаточно одной строки, а где должна раскрываться подробная запись?</p></li><li><strong>По ролям</strong><p>Кто уже создаёт нужную информацию в ходе своей обычной работы?</p></li></ol></div></section>
+      <div class="ending"><a class="btn yellow" href="../index.html?atom=13#product">Попробовать приём № 13 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="under" href="archive.html">Архив материалов <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+    </article>
+  </main>
+  <footer class="wrap"><a class="link" href="../index.html">Главная <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#start">Наверх <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</body>
+</html>
